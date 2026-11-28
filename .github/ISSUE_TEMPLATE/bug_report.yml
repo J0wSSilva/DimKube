@@ -1,0 +1,65 @@
+name: Bug report
+description: Something in DimKube does not behave as it should.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Do not paste a kubeconfig, token, certificate, private key or Secret value.** Replace them with placeholders.
+
+        A vulnerability is not a bug report: use the private channel in [SECURITY.md](https://github.com/J0wSSilva/DimKube/blob/main/SECURITY.md).
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the existing issues and this is not a duplicate.
+          required: true
+        - label: Nothing I pasted below contains credentials, tokens or Secret values.
+          required: true
+        - label: This is not a security vulnerability.
+          required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest set of steps that shows the problem, with synthetic names where you can.
+      placeholder: |
+        1. Open the app and select a context
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: DimKube version or commit
+      description: The commit you built (`git rev-parse --short HEAD`) or the version shown by the app.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system
+      description: Name, version and architecture. Only Windows 11 x64 has been executed so far; other systems are welcome as evidence.
+      placeholder: Windows 11 x64, build 26100
+    validations:
+      required: true
+  - type: input
+    id: kubernetes
+    attributes:
+      label: Kubernetes server version and provider
+      description: For example "1.34.2, kind" or "unknown". Say if you have no cluster (a test failure, for instance).
+  - type: textarea
+    id: output
+    attributes:
+      label: Messages, logs or screenshots
+      description: Redact names and addresses you do not want to share. Do not paste kubeconfig content.
+      render: text

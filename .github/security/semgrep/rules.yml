@@ -1,0 +1,35 @@
+rules:
+  - id: javascript-code-execution
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Do not execute strings as code from kubeconfig, IPC or resource content.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+  - id: html-injection
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Render resource content as React text; raw HTML is not allowed.
+    pattern-either:
+      - pattern: $ELEMENT.innerHTML = $VALUE
+      - pattern: $ELEMENT.outerHTML = $VALUE
+      - pattern: document.write(...)
+      - pattern: <$TAG ... dangerouslySetInnerHTML={$VALUE} ... />
+  - id: tls-verification-disabled
+    languages: [rust]
+    severity: ERROR
+    message: Do not disable TLS verification in application code.
+    pattern-either:
+      - pattern: $CLIENT.danger_accept_invalid_certs(true)
+      - pattern: $CLIENT.danger_accept_invalid_hostnames(true)
+      - pattern: $CONFIG.insecure_skip_tls_verify = Some(true)
+  - id: shell-command-execution
+    languages: [rust]
+    severity: ERROR
+    message: Authentication executes literal executable arguments; do not introduce a shell.
+    pattern-either:
+      - pattern: Command::new("sh")
+      - pattern: Command::new("bash")
+      - pattern: Command::new("cmd")
+      - pattern: Command::new("powershell")
+      - pattern: Command::new("pwsh")

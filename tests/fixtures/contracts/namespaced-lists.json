@@ -1,0 +1,336 @@
+{
+  "leases": {
+    "request": {
+      "kind": "leases",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "kube-scheduler",
+          "namespace": "team-a",
+          "uid": "ls-uid"
+        },
+        "spec": {
+          "holderIdentity": "node-1_abc",
+          "leaseDurationSeconds": 15,
+          "leaseTransitions": 3,
+          "renewTime": "2026-11-14T10:00:00.123456Z",
+          "acquireTime": "private-acquire"
+        }
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "coordination.k8s.io",
+              "version": "v1",
+              "resource": "leases",
+              "namespace": "team-a",
+              "name": "kube-scheduler",
+              "uid": "ls-uid"
+            },
+            "uid": "ls-uid",
+            "name": "kube-scheduler",
+            "namespace": "team-a",
+            "status": "node-1_abc",
+            "detail": "Duração: 15 s; transições: 3; renovada: 2026-11-14T10:00:00Z",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar leases.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  },
+  "limitranges": {
+    "request": {
+      "kind": "limitranges",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "defaults",
+          "namespace": "team-a",
+          "uid": "lr-uid"
+        },
+        "spec": {
+          "limits": [
+            {
+              "type": "Container",
+              "default": {
+                "cpu": "private-cpu-100m"
+              },
+              "defaultRequest": {
+                "cpu": "private-cpu-50m"
+              },
+              "max": {
+                "memory": "private-memory-2Gi"
+              }
+            },
+            {
+              "type": "PersistentVolumeClaim",
+              "min": {
+                "storage": "private-storage-1Gi"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "",
+              "version": "v1",
+              "resource": "limitranges",
+              "namespace": "team-a",
+              "name": "defaults",
+              "uid": "lr-uid"
+            },
+            "uid": "lr-uid",
+            "name": "defaults",
+            "namespace": "team-a",
+            "status": "2",
+            "detail": "Tipos: Container, PersistentVolumeClaim; campos declarados: default, defaultRequest, max, min",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar limitranges.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  },
+  "resourcequotas": {
+    "request": {
+      "kind": "resourcequotas",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "compute",
+          "namespace": "team-a",
+          "uid": "rq-uid"
+        },
+        "spec": {
+          "hard": {
+            "pods": "10",
+            "requests.cpu": "4"
+          },
+          "scopes": ["BestEffort"],
+          "scopeSelector": {
+            "matchExpressions": [
+              {
+                "scopeName": "PriorityClass",
+                "operator": "In",
+                "values": ["private-priority"]
+              }
+            ]
+          }
+        },
+        "status": {
+          "hard": {
+            "pods": "10",
+            "requests.cpu": "4"
+          },
+          "used": {
+            "pods": "3",
+            "requests.cpu": "1500m"
+          }
+        }
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "",
+              "version": "v1",
+              "resource": "resourcequotas",
+              "namespace": "team-a",
+              "name": "compute",
+              "uid": "rq-uid"
+            },
+            "uid": "rq-uid",
+            "name": "compute",
+            "namespace": "team-a",
+            "status": "2",
+            "detail": "Uso: pods 3/10, requests.cpu 1500m/4; escopos: BestEffort",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar resourcequotas.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  },
+  "podtemplates": {
+    "request": {
+      "kind": "podtemplates",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "web-template",
+          "namespace": "team-a",
+          "uid": "pt-uid"
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "private-label"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "app",
+                "image": "private-registry.invalid/app:1",
+                "command": ["private-command"],
+                "args": ["--token=private-arg"],
+                "env": [
+                  {
+                    "name": "DB_PASSWORD",
+                    "value": "private-env-value"
+                  },
+                  {
+                    "name": "FROM_SECRET",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "private-secret",
+                        "key": "k"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "sidecar",
+                "image": "private-registry.invalid/sidecar:1"
+              }
+            ],
+            "initContainers": [
+              {
+                "name": "init",
+                "image": "private-registry.invalid/init:1"
+              }
+            ],
+            "volumes": [
+              {
+                "name": "v1",
+                "secret": {
+                  "secretName": "private-volume-secret"
+                }
+              },
+              {
+                "name": "v2",
+                "emptyDir": {}
+              }
+            ],
+            "restartPolicy": "Always"
+          }
+        }
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "",
+              "version": "v1",
+              "resource": "podtemplates",
+              "namespace": "team-a",
+              "name": "web-template",
+              "uid": "pt-uid"
+            },
+            "uid": "pt-uid",
+            "name": "web-template",
+            "namespace": "team-a",
+            "status": "2",
+            "detail": "Containers de init: 1; volumes: 2; política de reinício: Always",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar podtemplates.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  }
+}

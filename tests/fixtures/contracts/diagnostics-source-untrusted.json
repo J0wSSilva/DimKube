@@ -1,0 +1,63 @@
+{
+  "connectionId": "connection-1",
+  "via": "unknown",
+  "verdict": "fail",
+  "steps": [
+    {
+      "id": "source",
+      "status": "fail",
+      "code": "source-untrusted",
+      "value": null,
+      "scope": null
+    },
+    {
+      "id": "authentication",
+      "status": "skipped",
+      "code": "skipped-previous",
+      "value": null,
+      "scope": null
+    },
+    {
+      "id": "plugin",
+      "status": "skipped",
+      "code": "skipped-previous",
+      "value": null,
+      "scope": null
+    },
+    {
+      "id": "address",
+      "status": "skipped",
+      "code": "skipped-previous",
+      "value": null,
+      "scope": null
+    },
+    {
+      "id": "proxy",
+      "status": "skipped",
+      "code": "skipped-previous",
+      "value": null,
+      "scope": null
+    },
+    {
+      "id": "dns",
+      "status": "skipped",
+      "code": "skipped-previous",
+      "value": null,
+      "scope": null
+    },
+    {
+      "id": "tcp",
+      "status": "skipped",
+      "code": "skipped-previous",
+      "value": null,
+      "scope": null
+    },
+    {
+      "id": "api",
+      "status": "skipped",
+      "code": "skipped-previous",
+      "value": null,
+      "scope": null
+    }
+  ]
+}

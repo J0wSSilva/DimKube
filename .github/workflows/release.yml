@@ -1,0 +1,70 @@
+# Run by hand only. It builds the unsigned packages for each target, assembles the
+# release directory (inventory, notices, manifest, SHA256SUMS), verifies it and stores it as a
+# workflow artefact. It uses no secret, signs nothing and publishes nothing: the maintainer
+# publishes the release. sign.workflow.yml, the signing step, stays an inactive draft.
+name: Release packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: package (${{ matrix.target }})
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - target: windows-x64
+            runner: windows-2025
+          - target: linux-x64
+            runner: ubuntu-24.04
+          - target: macos-arm64
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Linux desktop dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      - name: Pinned Rust toolchain
+        run: rustup show active-toolchain
+      - name: Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+          save-if: false
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Build the unsigned packages
+        run: npm run release:package
+      - name: Assemble the release directory
+        run: node scripts/release/prepare.mjs prepare --target ${{ matrix.target }}
+      - name: Verify checksums and manifest
+        run: node scripts/release/prepare.mjs verify release/${{ matrix.target }}
+      - name: Release directory
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ matrix.target }}-${{ github.sha }}
+          path: release/${{ matrix.target }}/
+          retention-days: 14
+          if-no-files-found: error

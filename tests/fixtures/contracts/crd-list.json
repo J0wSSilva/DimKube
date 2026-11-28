@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "customresourcedefinitions",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "apiextensions.k8s.io",
+            "version": "v1",
+            "resource": "customresourcedefinitions",
+            "namespace": null,
+            "name": "widgets.example.com",
+            "uid": "crd-uid"
+          },
+          "uid": "crd-uid",
+          "name": "widgets.example.com",
+          "namespace": null,
+          "status": "Estabelecido",
+          "detail": "Grupo: example.com; kind: Widget; escopo: Namespaced; versões: v1 (servida, armazenada); v1beta1 (servida, obsoleta)",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar customresourcedefinitions.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}

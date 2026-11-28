@@ -1,0 +1,39 @@
+{
+  "rustWarnings": [
+    {
+      "id": "RUSTSEC-2024-0370",
+      "kind": "unmaintained",
+      "package": "proc-macro-error",
+      "version": "1.0.4",
+      "expires": "2026-12-18",
+      "reason": "Build-time GTK3 macros, Linux only, via Tauri (locked at 2.12.5; 2.12.7, the newest 2.x on 2026-11-25, still uses GTK3); no maintained compatible replacement in the current dependency graph. Reviewed on 2026-11-25; recheck upstream before expiry."
+    },
+    {
+      "id": "RUSTSEC-2024-0429",
+      "kind": "unsound",
+      "package": "glib",
+      "version": "0.18.5",
+      "expires": "2026-12-18",
+      "reason": "Linux GTK3 transitive binding via Tauri/webkit2gtk. VariantStrIter has undefined behavior; corrected in glib >=0.20, incompatible with GTK3 0.18. No direct application use; transitive reachability is not proven absent. Tauri 2.12.7, the newest 2.x on 2026-11-25, still depends on gtk 0.18. Reviewed on 2026-11-25; recheck upstream before expiry. Do not suppress vulnerabilities."
+    },
+    {
+      "id": "RUSTSEC-2026-0543",
+      "kind": "unmaintained",
+      "package": "chrono",
+      "version": "0.4.45",
+      "notCompiled": true,
+      "expires": "2026-12-18",
+      "reason": "Listed in Cargo.lock only as an optional dependency of serde_with (via tauri-utils) whose chrono feature nothing enables: it is not compiled into any target. The gate proves that on every run from the cargo tree of the build graph (all targets; normal, build and dev edges) and fails if the crate ever appears there. Reviewed on 2026-11-18; recheck upstream before expiry."
+    }
+  ],
+  "npmAdvisories": [
+    {
+      "id": "GHSA-fc5q-39xc-vjpf",
+      "package": "picomatch",
+      "version": "4.0.7",
+      "scope": "development",
+      "expires": "2026-12-18",
+      "reason": "ReDoS in picomatch <=4.0.7 (extglob patterns), reached only through the development toolchain (vite, tinyglobby, vitest); it is not in the production dependency tree (npm audit --omit=dev finds nothing). No patched release exists (4.0.7 is the latest published); npm's only suggested fix is a major downgrade of vite. Reviewed on 2026-11-18; recheck upstream before expiry."
+    }
+  ]
+}

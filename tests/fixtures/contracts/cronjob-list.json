@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "cronjobs",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "batch",
+            "version": "v1",
+            "resource": "cronjobs",
+            "namespace": "team-a",
+            "name": "db",
+            "uid": "ds-uid"
+          },
+          "uid": "ds-uid",
+          "name": "db",
+          "namespace": "team-a",
+          "status": "Suspensos",
+          "detail": "Agenda: */5 * * * *; Fuso: Etc/UTC; Concorrência: Forbid; Último agendamento: 2026-10-21T11:55:00Z; Último sucesso: 2026-10-21T11:56:00Z; Jobs ativos: 1",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar cronjobs.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+.sidebar__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 8px 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar__mascot {
+  flex: none;
+  border-radius: 8px;
+}
+
+.sidebar__brand {
+  flex: 1;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.sidebar__ping {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.sidebar__body {
+  /* Contains the visually hidden texts (position: absolute) inside the scrolling body: without a
+     positioned ancestor they sit at the page level and a long body makes the whole page scroll. */
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 8px 8px 12px;
+  overflow-y: auto;
+}
+
+.favorite-connections {
+  margin-bottom: 10px;
+}
+
+.favorite-connections h2 {
+  margin: 0 0 6px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.favorite-connections ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.favorite-connections button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-align: left;
+}
+
+.favorite-connections button:hover {
+  background: var(--surface-2);
+}
+
+/* A selected favourite is told by its edge and weight, not by colour alone. */
+.favorite-connections button[aria-pressed="true"] {
+  background: var(--accent-weak);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.favorite-connections__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.favorite-connections__empty {
+  margin: 0;
+  padding: 0 10px;
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+}
+
+.sidebar__tools {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr;
+  gap: 2px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* One column: with an icon beside each name, two columns cut "Console kubectl" and "Port-forwards". */
+.sidebar__tools .btn {
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 2px 8px;
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Import, reload and renew: one line of the sidebar that opens into the three actions. */
+.context-actions {
+  margin: 2px 4px 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.context-actions summary {
+  cursor: pointer;
+}
+
+.context-actions__items {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.context-actions__items .btn {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.terminal-shortcuts {
+  margin-bottom: 10px;
+}
+
+.terminal-shortcuts .btn {
+  width: 100%;
+  margin-bottom: 4px;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.terminal-shortcuts h2 {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.terminal-shortcuts__empty {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* The two groups of the sidebar: the clusters, and what is explored in them. */
+.nav-group + .nav-group {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.nav-group__title {
+  margin: 0 0 6px;
+  padding: 0 2px;
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

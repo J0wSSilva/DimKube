@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "nodes",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "",
+            "version": "v1",
+            "resource": "nodes",
+            "namespace": null,
+            "name": "db",
+            "uid": "ds-uid"
+          },
+          "uid": "ds-uid",
+          "name": "db",
+          "namespace": null,
+          "status": "Ready",
+          "detail": "Agendamento: bloqueado (cordon); Capacidade cpu: 4; Allocatable cpu: 3500m",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar nodes.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}

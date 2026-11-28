@@ -1,0 +1,221 @@
+.resource-table__wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-right: 0;
+  border-left: 0;
+}
+
+.resource-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.resource-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--head-pad-y) 12px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: left;
+}
+
+.resource-table td {
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resource-table td.resource-table__wrap-text {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.resource-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.resource-table__row {
+  cursor: pointer;
+}
+
+.resource-table__row:hover {
+  background: var(--surface-2);
+}
+
+.resource-table__row[data-selected] {
+  background: var(--accent-weak);
+}
+
+/* A selected row is also told by a bar on its edge, so the tint is not the only sign (WCAG 1.4.1). */
+.resource-table__row[data-selected] > td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.resource-table__row:focus-visible {
+  outline-offset: -2px;
+}
+
+.resource-table__name {
+  font-family: var(--font-mono);
+  font-size: var(--fs-code);
+}
+
+/* The name reads as a link; opening it is still the row's (Enter or a double click). */
+.resource-table__link {
+  color: var(--accent);
+}
+
+.resource-table__row:hover .resource-table__link {
+  text-decoration: underline;
+}
+
+.resource-table__num {
+  font-variant-numeric: tabular-nums;
+}
+
+.resource-table__num--warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* The placeholder rows are as tall as a real row (`--row-h`, 30 px by default, like the windowed table and
+   the CSS of the real rows below), so the answer replaces them without moving the header or the
+   scroll box. The only motion is a change of opacity, which the browser does without layout or
+   paint; with "reduce motion" it stands still. */
+.resource-table tbody td {
+  height: var(--row-h);
+  box-sizing: border-box;
+}
+
+.resource-table__wrap[data-busy] {
+  overflow: hidden;
+}
+
+.skeleton {
+  display: block;
+  width: 60%;
+  height: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--border);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.resource-table__skeleton td:first-child .skeleton {
+  width: 85%;
+}
+
+.resource-table__skeleton td:nth-child(3n + 2) .skeleton {
+  width: 45%;
+}
+
+.resource-table__skeleton td:nth-child(3n) .skeleton {
+  width: 70%;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+
+/* Windowed table (more than VIRTUALIZE_ABOVE rows): every row is one line of the same fixed
+   height so the spacers can stand for the rows that are not in the DOM. The full text stays in
+   the title of the cell. Keep `--row-h` equal to ROW_HEIGHTS of the density in use (src/lib/density.ts). */
+.resource-table--virtual tbody td {
+  height: var(--row-h);
+  padding-top: 0;
+  padding-bottom: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resource-table--virtual tbody td.resource-table__wrap-text {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+.resource-table--virtual tbody tr.resource-table__spacer td {
+  height: auto;
+  padding: 0;
+  border: 0;
+}
+
+/* The list's own box holds the table and, over its bottom edge, the bar of the selected
+   rows, so the bar appears without moving a row. */
+.resource-table__area {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.resource-table__sort {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.resource-table__sort:hover {
+  color: var(--text);
+}
+
+.resource-table__sort-mark {
+  display: inline-block;
+  min-width: 12px;
+  margin-left: 2px;
+}
+
+/* Dragging selects rows, not text. */
+.resource-table__wrap--dragging {
+  user-select: none;
+}
+
+.resource-table__selection {
+  position: absolute;
+  right: 20px;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 16px var(--shadow);
+}
+
+.resource-table__selection-text {
+  font-size: var(--fs-code);
+}

@@ -1,0 +1,169 @@
+/* The context rail: a narrow column at the left edge, one tile per context. */
+.context-rail {
+  display: flex;
+  flex-direction: column;
+  width: 72px;
+  min-height: 0;
+  background: var(--surface-2);
+  border-right: 1px solid var(--border);
+}
+
+.context-rail__list {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-height: 0;
+  padding: 8px 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.context-rail__item {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 2px 3px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.context-rail__item:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Selected: a filled tile and a bar on the left edge, so it does not depend on colour. */
+.context-rail__item[data-selected="true"] {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.context-rail__item[data-selected="true"]::before {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: -4px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+  content: "";
+}
+
+.context-rail__tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+}
+
+.context-rail__item[data-selected="true"] .context-rail__tile {
+  background: var(--bg);
+}
+
+.context-rail__tile::after {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  content: attr(data-monogram);
+}
+
+/* The colour of the context is the border of the tile; its shape sits on the corner. */
+.context-rail__item[data-color="red"] .context-rail__tile {
+  border-color: var(--conn-red);
+}
+.context-rail__item[data-color="orange"] .context-rail__tile {
+  border-color: var(--conn-orange);
+}
+.context-rail__item[data-color="yellow"] .context-rail__tile {
+  border-color: var(--conn-yellow);
+}
+.context-rail__item[data-color="green"] .context-rail__tile {
+  border-color: var(--conn-green);
+}
+.context-rail__item[data-color="teal"] .context-rail__tile {
+  border-color: var(--conn-teal);
+}
+.context-rail__item[data-color="blue"] .context-rail__tile {
+  border-color: var(--conn-blue);
+}
+.context-rail__item[data-color="purple"] .context-rail__tile {
+  border-color: var(--conn-purple);
+}
+.context-rail__item[data-color="pink"] .context-rail__tile {
+  border-color: var(--conn-pink);
+}
+
+.context-rail__shape {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.context-rail__lock {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  padding: 1px;
+  background: var(--bg);
+  border-radius: 50%;
+  color: var(--text);
+}
+
+.context-rail__alert {
+  position: absolute;
+  bottom: -5px;
+  left: -5px;
+  padding: 1px;
+  background: var(--bg);
+  border-radius: 50%;
+  color: var(--warn);
+}
+
+.context-rail__name {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-tight);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.context-rail__name::after {
+  content: attr(data-label);
+}
+
+/* Inside the box: the list scrolls and would cut an outline drawn outside it. */
+.context-rail__item:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  .context-rail__tile {
+    border-color: CanvasText;
+  }
+
+  .context-rail__item[data-selected="true"] {
+    border-color: Highlight;
+    border-width: 2px;
+  }
+}

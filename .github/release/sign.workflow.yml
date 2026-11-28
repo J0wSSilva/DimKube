@@ -1,0 +1,84 @@
+# DRAFT. Like release.workflow.yml, this file is deliberately NOT under .github/workflows, so
+# GitHub never reads it: the remote workflows are suspended by the maintainer, and no signing key,
+# certificate or updater endpoint exists yet (docs/ASSINATURA-E-ATUALIZACAO.md).
+#
+# It is the one place where a signing key may enter the build, and only through a protected
+# environment of the repository. It takes the unsigned release directory that release.workflow.yml
+# stored for a given run, signs it with `tauri signer sign`, verifies the result against the PUBLIC
+# key and keeps the signed directory plus update metadata as private workflow artefacts. It does not
+# publish, tag or upload anywhere: publishing is a separate step that needs the maintainer's explicit go-ahead.
+#
+# Secrets (environment `release-signing`, created and approved by the maintainer):
+#   TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+# Variables (public values): DIMKUBE_UPDATER_PUBKEY, DIMKUBE_UPDATE_BASE_URL
+name: Sign release packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_run_id:
+        description: Run id of "Release packages" whose windows-x64 artefact is signed
+        required: true
+        type: string
+      pub_date:
+        description: Publication time of the metadata, RFC 3339 UTC (2026-11-02T12:00:00Z)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: sign-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    name: sign (windows-x64)
+    runs-on: windows-2025
+    environment: release-signing
+    timeout-minutes: 30
+    env:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      DIMKUBE_UPDATER_PUBKEY: ${{ vars.DIMKUBE_UPDATER_PUBKEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Unsigned release directory
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-windows-x64-*
+          merge-multiple: true
+          path: release/windows-x64
+          run-id: ${{ inputs.package_run_id }}
+          github-token: ${{ github.token }}
+      - name: Check the unsigned directory first (integrity only, so no key is given)
+        env:
+          DIMKUBE_UPDATER_PUBKEY: ""
+        run: node scripts/release/prepare.mjs verify release/windows-x64
+      - name: Sign the packages and the sums
+        run: node scripts/release/sign.mjs sign --dir release/windows-x64
+      - name: Verify against the public key
+        run: node scripts/release/prepare.mjs verify release/windows-x64
+      - name: Update metadata
+        run: node scripts/release/update.mjs build --dir release/windows-x64 --base-url "${{ vars.DIMKUBE_UPDATE_BASE_URL }}" --pub-date "${{ inputs.pub_date }}"
+      - name: Signed release directory
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-release-windows-x64-${{ github.sha }}
+          path: |
+            release/windows-x64/
+            release/windows-x64-update/
+          retention-days: 14
+          if-no-files-found: error

@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "deployments",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "apps",
+            "version": "v1",
+            "resource": "deployments",
+            "namespace": "team-a",
+            "name": "api",
+            "uid": "synthetic-uid"
+          },
+          "uid": "synthetic-uid",
+          "name": "api",
+          "namespace": "team-a",
+          "status": "Disponível",
+          "detail": "1/1 réplicas",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar deployments.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}

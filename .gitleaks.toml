@@ -1,0 +1,34 @@
+title = "DimKube secret detection"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public localStorage namespace; not a credential (reviewed 2026-11-25)"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^dimkube\.environment-aliases\.v1$''']
+
+[[allowlists]]
+description = "Exact synthetic loopback TLS key only; see tests/fixtures/tls/README.md (reviewed 2026-11-25)"
+condition = "AND"
+targetRules = ["private-key"]
+paths = ['''(^|/)tests/fixtures/tls/server-key\.pem$''']
+regexTarget = "secret"
+regexes = ['''(?s)^-----BEGIN PRIVATE KEY-----\r?\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQDQ2ZtJspNn1\+BK\r?\n8GS2B\+pkCSJit26j39I77Kt9GtrHV7l1\+uYZy5OeOmC87NQ4F4JHDUgf7Ap94HqI\r?\nGUXV3JI9DPrfHysqnwtKwNK\+hMRGTrCFpDmWyDGJEDp4vftKOOsSYnFDTCJI4q6F\r?\nG8vB3e9JTCNCmJge98F/m810SjbNJzkGOd3RkcJfx3fyVJmAg9iKJ\+Ur596Wr5Rg\r?\n1zJ4Nt05gd2WGJ42E0GYn93V4/UmrjN47xSiQzhfERFL1ICizHN4qUn0CyjlICpP\r?\nlwLMR\+nD2VFc5q7K80Wi\+Hc6twnlzK3jVe2PYE31ZeZYYv8b5xrXIRJthGT6B2KR\r?\ndnFSDBs1AgMBAAECggEAQMoxFXTTq9RZnYXkCGB\+Q1heFXfIWAg4ZSSvspjhJBQ/\r?\n0azrMzdnbR\+5IQLrdxc78CTbqiOEwbYg7RXCB21s5ImhThSSRJ\+gVilpd3cimJkS\r?\nw/LFdtRWIaoqKYjuawErU8G8V19IB4pjD6Im3Nanw/pduewyzPCZU6gW3aukQpIH\r?\nd7ACJqaOSUkBJWpaR3Um7ykbw1DQ3H3HhcZ/u5Siva2vY\+V6uYMlIWtSGThJWonp\r?\nXL36H4ke\+z7X98lm2CjljcQd73oMVDQa1wg4V3eBurln\+wgNySsd1t\+kqN7WVvCO\r?\nihCdSrIBXnDHSApWYMjCCt1qC185PxSAj1grYewyhQKBgQD7GyCq\+OB6MSVdp6SF\r?\noC4t1Ns7Y2J8CErw277cSEsd/JaHudJThj5cWiTiIxKkvwyebRxZ6tYh1Pv3Z4kH\r?\nSYk9WybmaSJRAFl21W7XnjNaAYLhR4PgWd4LL3GW5YKbvRa8J1tK5L9AVVfqCeqE\r?\nwrURv/3eCms6DzP9zJlBDm09FwKBgQDU66V/EViJfzDPgUDpARey1qQ56gHms4fB\r?\nrrKNY0cFAQ2r/gjJWI\+SEcMNEXBQTmgnM4ugUWseA6GlX6mp9TNGJgzzXnyO1X9B\r?\neJULKdn4Z7OYIcaScJ5GefSBNZf23nJb7JFwzMLfnB/LKewGng6nv9jDocalpNUI\r?\n\+mT0ZwiRkwKBgBZLq1Pi8zOGR5YQO4ht14vUOX8FbQosRlMqf8DZXmoUMl1sv2MR\r?\nKVpT2rCFgrNED1/Ful21fzvTyGeINt\+BxQDApiyRKy3cBRWLD\+NvNYoJVlCgY/I4\r?\nqIF/veszB6zCVlFwgSeeNekFat/p73vIOgGQdX8Ql8K49NnVH8pp\+IMTAoGAMWLL\r?\nCzMZxyKiTq8bQDBJr\+iLRQebE0i3B1ye\+554XZfF9QvCO/l3q5jFFiXiWC4niFgz\r?\nXack4lxTRQlwUASYtP\+kZ1qWJ4crsiLm5yT48t4S0QmchmDqxUwKQ2IL8m3cNqgj\r?\nf/duh/EtirEZlttYaN5dx9qhOdCGvUNe4TV4zlMCgYAPOW751vP54Rzooh8iU4iR\r?\nTH9VhBIYYJ7M4MCejmXRGheMA2tKE8m/KSRIXExEzTYSw67bQyUwWMOj9qt65G\+W\r?\nUv76sMoQqbCpbV1cxOYOZXN2sWlMIUYKW8hOLz\+1o6jhXlHdGDmAA7LdBB8vnZ1O\r?\n5xhG\+N24Bk2\+PL7Mrbtygw==\r?\n-----END PRIVATE KEY-----\r?\n?$''']
+
+[[allowlists]]
+description = "Exact synthetic base64 values in Rust test fixtures that decode to fake strings (SEC-01, reviewed 2026-11-25)"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''(^|/)src-tauri/src/tests/[a-z_]+\.rs$''']
+regexTarget = "secret"
+regexes = ['''^(c3ludGhldGljLWtleS1zZWNyZXQ=|T0xELVRPUFNFQ1JFVA={0,2}|TkVXLVRPUFNFQ1JFVA={0,2}|VE9QU0VDUkVULWRhdGE=|c2VjcmV0LXZhbHVl)$''']
+
+[[allowlists]]
+description = "The same synthetic value, quoted by the scanner self-test that proves it is accepted only at the exact path (first CI run, review 2026-11-02)"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''(^|/)scripts/ci/test-secrets\.mjs$''']
+regexTarget = "secret"
+regexes = ['''^T0xELVRPUFNFQ1JFVA={0,2}$''']

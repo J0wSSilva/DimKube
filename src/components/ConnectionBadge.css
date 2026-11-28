@@ -1,0 +1,48 @@
+/* The colour of a swatch is a token per theme (tokens.css); the shape is in the markup. */
+.conn-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.conn-mark svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.conn-star {
+  color: var(--text);
+}
+
+.conn-swatch[data-color="red"] {
+  color: var(--conn-red);
+}
+.conn-swatch[data-color="orange"] {
+  color: var(--conn-orange);
+}
+.conn-swatch[data-color="yellow"] {
+  color: var(--conn-yellow);
+}
+.conn-swatch[data-color="green"] {
+  color: var(--conn-green);
+}
+.conn-swatch[data-color="teal"] {
+  color: var(--conn-teal);
+}
+.conn-swatch[data-color="blue"] {
+  color: var(--conn-blue);
+}
+.conn-swatch[data-color="purple"] {
+  color: var(--conn-purple);
+}
+.conn-swatch[data-color="pink"] {
+  color: var(--conn-pink);
+}
+
+.conn-mark__name {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}

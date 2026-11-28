@@ -1,0 +1,4 @@
+-P ubuntu-24.04=dimkube-act-ubuntu:24.04
+--container-architecture linux/amd64
+--container-options --init --memory=8g --cpus=4
+--pull=false

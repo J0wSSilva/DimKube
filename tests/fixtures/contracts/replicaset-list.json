@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "replicasets",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "apps",
+            "version": "v1",
+            "resource": "replicasets",
+            "namespace": "team-a",
+            "name": "db",
+            "uid": "rs-uid"
+          },
+          "uid": "rs-uid",
+          "name": "db",
+          "namespace": "team-a",
+          "status": null,
+          "detail": null,
+          "ready": "2/3",
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar replicasets.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}

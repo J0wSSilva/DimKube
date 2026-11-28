@@ -1,0 +1,372 @@
+/*
+ * Every colour of the app is a token here; no other stylesheet holds a colour of its own, so a
+ * theme is only a different set of values. The dark set is the default (and what a page without
+ * `data-theme` shows); `applyTheme` in src/lib/theme.ts sets `data-theme` to "light", "dark", "brown"
+ * or "contrast". tests/theme-contrast.test.ts measures the pairs below against
+ * WCAG 2.2 AA in all four themes (the high-contrast one at 7:1).
+ * The palette comes from the mascot: navy of the bandana and headset, cyan of the LED, cream of
+ * the fur and gold of the paw in the dark theme; cream page and cobalt accent in the light one; the
+ * brown of the fur and the gold of the paw in "brown"; black, white and bright cyan in "contrast".
+ * The colours of a connection (`--conn-*`) are the closed palette of the dark set and stay the same in
+ * "brown" and "contrast" (they are measured on the surfaces of each); only "light" redefines them.
+ * A `[data-theme-sample]` element (the sample beside each choice in Preferences) carries the tokens of
+ * its theme, so the choice shows what it paints.
+ */
+/*
+ * The type scale: seven sizes and three line heights, and no other. Every font-size
+ * and unitless line-height of the app is one of these tokens (tests/typography.test.ts reads every
+ * stylesheet and fails on any other). The sizes are in rem, so they follow the size the browser or the
+ * WebView is set to; at the default of 16 px they are the pixel sizes written beside each.
+ * The family is Open Sans (OFL-1.1), packaged with the app (see src/main.tsx): nothing is fetched to paint.
+ */
+:root {
+  --fs-xs: 0.6875rem; /* 11 px: tags, counters, captions */
+  --fs-sm: 0.75rem; /* 12 px: table headers, secondary lines */
+  --fs-code: 0.78125rem; /* 12.5 px: names and monospace text */
+  --fs-md: 0.8125rem; /* 13 px: controls and menus */
+  --fs-base: 0.875rem; /* 14 px: body text */
+  --fs-lg: 1rem; /* 16 px: titles of a panel or a dialog */
+  --fs-xl: 1.25rem; /* 20 px: the title of a screen */
+
+  --lh-tight: 1.3;
+  --lh-body: 1.4;
+  --lh-relaxed: 1.5;
+}
+
+/*
+ * The density of the tables. `applyDensity` (src/lib/density.ts) sets
+ * `data-density` on the root: "compact" (the default, and what a page without it shows) is the 30 px
+ * default row, "comfortable" the roomier one. The heights in ROW_HEIGHTS (the windowed table counts
+ * with them) must equal `--row-h`; tests/typography.test.ts reads both.
+ */
+:root,
+:root[data-density="compact"] {
+  --row-h: 30px;
+  --head-pad-y: 6px;
+}
+
+:root[data-density="comfortable"] {
+  --row-h: 38px;
+  --head-pad-y: 10px;
+}
+
+:root,
+:root[data-theme="dark"],
+[data-theme-sample="dark"] {
+  --bg: #060a1e;
+  --surface: #0b1230;
+  --surface-2: #121c45;
+  --border: #1f2d68;
+  /* Edges of fields: 3:1 against what is around them (WCAG 1.4.11), unlike the decorative --border. */
+  --control-border: #5f74c9;
+  --text: #fff3e0;
+  --text-muted: #9aaae0;
+  --accent: #22d3ee;
+  --accent-ink: #021a22;
+  --warn: #ffb81c;
+  --error: #ff6b78;
+  /* A healthy state (Running, Bound, Ready): green, always beside its word. */
+  --ok: #4fd66a;
+  /* Shadow of a floating panel (the namespace menu). */
+  --shadow: rgb(0 0 0 / 45%);
+  /* Veil over the page behind a modal dialog. */
+  --scrim: rgb(2 5 18 / 72%);
+
+  --accent-weak: rgb(34 211 238 / 10%);
+  --warn-weak: rgb(255 184 28 / 10%);
+  --warn-hover: rgb(255 184 28 / 15%);
+  --warn-line: rgb(255 184 28 / 40%);
+  --error-weak: rgb(255 107 120 / 10%);
+  /*
+   * The closed palette of connection colours (ConnectionColor). Each is a mark drawn with a shape
+   * and named in text, so it never carries meaning alone; tests/theme-contrast.test.ts measures
+   * every one at 4.5:1 or more on all three surfaces of both themes.
+   */
+  --conn-red: #ff6b78;
+  --conn-orange: #ff9a3d;
+  --conn-yellow: #f2d544;
+  --conn-green: #5bd66f;
+  --conn-teal: #2fd4c4;
+  --conn-blue: #6ab0ff;
+  --conn-purple: #b99aff;
+  --conn-pink: #ff7ac6;
+  /* The terminal emulator is dark in both themes. */
+  --terminal-bg: #060a1a;
+
+  --font-sans: "Open Sans", system-ui, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, Consolas, "Cascadia Mono", monospace;
+  --radius: 8px;
+  --radius-sm: 4px;
+
+  color-scheme: dark;
+}
+
+:root[data-theme="light"],
+[data-theme-sample="light"] {
+  --bg: #fbf5ea;
+  --surface: #ffffff;
+  --surface-2: #f3e8d6;
+  --border: #dccbb0;
+  --control-border: #7a6a55;
+  --text: #121b45;
+  --text-muted: #4b557d;
+  --accent: #1a3fd0;
+  --accent-ink: #ffffff;
+  --warn: #7a4700;
+  --error: #b3001b;
+  --ok: #1b6e2c;
+  --shadow: rgb(18 27 69 / 20%);
+  --scrim: rgb(18 27 69 / 45%);
+
+  --accent-weak: rgb(26 63 208 / 10%);
+  --warn-weak: rgb(122 71 0 / 10%);
+  --warn-hover: rgb(122 71 0 / 15%);
+  --warn-line: rgb(122 71 0 / 40%);
+  --error-weak: rgb(179 0 27 / 10%);
+  --conn-red: #b3001b;
+  --conn-orange: #9c4a00;
+  --conn-yellow: #6f5a00;
+  --conn-green: #1b6e2c;
+  --conn-teal: #00695f;
+  --conn-blue: #1a56b8;
+  --conn-purple: #6540b8;
+  --conn-pink: #a8206f;
+
+  color-scheme: light;
+}
+
+/* Castanho: a warm dark theme (fur brown, gold of the paw). */
+:root[data-theme="brown"],
+[data-theme-sample="brown"] {
+  --bg: #1a110b;
+  --surface: #241812;
+  --surface-2: #31221a;
+  --border: #4b3626;
+  --control-border: #a7866a;
+  --text: #fbeedc;
+  --text-muted: #cdb298;
+  --accent: #f2b24a;
+  --accent-ink: #1a110b;
+  --warn: #ff9a4d;
+  --error: #ff7b72;
+  --ok: #7fd88a;
+  --shadow: rgb(0 0 0 / 50%);
+  --scrim: rgb(12 6 2 / 74%);
+
+  --accent-weak: rgb(242 178 74 / 10%);
+  --warn-weak: rgb(255 154 77 / 10%);
+  --warn-hover: rgb(255 154 77 / 15%);
+  --warn-line: rgb(255 154 77 / 40%);
+  --error-weak: rgb(255 123 114 / 10%);
+
+  color-scheme: dark;
+}
+
+/* Alto contraste: black and white with drawn edges; the text pairs are measured at 7:1 or more. */
+:root[data-theme="contrast"],
+[data-theme-sample="contrast"] {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-2: #1a1a1a;
+  --border: #9a9a9a;
+  --control-border: #ffffff;
+  --text: #ffffff;
+  --text-muted: #d9d9d9;
+  --accent: #6fe7ff;
+  --accent-ink: #000000;
+  --warn: #ffd000;
+  --error: #ffa6ad;
+  --ok: #6dff8a;
+  --shadow: rgb(0 0 0 / 90%);
+  --scrim: rgb(0 0 0 / 88%);
+
+  --accent-weak: rgb(111 231 255 / 14%);
+  --warn-weak: rgb(255 208 0 / 12%);
+  --warn-hover: rgb(255 208 0 / 18%);
+  --warn-line: rgb(255 208 0 / 60%);
+  --error-weak: rgb(255 166 173 / 12%);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
+  overflow: hidden;
+}
+
+/* The browser sizes headings by its own em steps (a level 3 heading is 16.38 px); here they are steps of the scale. */
+h1 {
+  font-size: var(--fs-xl);
+}
+
+h2,
+h3 {
+  font-size: var(--fs-lg);
+}
+
+h4,
+h5,
+h6 {
+  font-size: var(--fs-base);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Fields keep an edge that can be seen, whatever the table or panel around them sets. */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  border-color: var(--control-border);
+}
+
+/* Keyboard focus: always drawn, never removed by a component, and visible on every surface. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Links that jump over the sidebar: out of sight until the keyboard reaches them. */
+.skip-links {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  /* The box is always there but never in the way of the mouse; only the focused button shows. */
+  pointer-events: none;
+}
+
+.skip-links button {
+  padding: 6px 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 2px solid var(--accent-ink);
+  border-radius: var(--radius);
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translateY(-200%);
+}
+
+.skip-links button:focus-visible {
+  transform: none;
+  outline-color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Alto contraste: what colour tells elsewhere is also told by a shape here (WCAG 1.4.1): links are
+ * underlined, the focus ring is thicker, a field, a button and a tab have a heavier edge, the current tab
+ * and the current section carry a thick bar, and a selected row a wide one. No colour is set below.
+ */
+:root[data-theme="contrast"] :focus-visible {
+  outline-width: 3px;
+  outline-offset: 3px;
+}
+
+:root[data-theme="contrast"] input:not([type="checkbox"]):not([type="radio"]),
+:root[data-theme="contrast"] select,
+:root[data-theme="contrast"] textarea,
+:root[data-theme="contrast"] .btn {
+  border-width: 2px;
+  border-color: var(--control-border);
+}
+
+:root[data-theme="contrast"] .resource-table__link,
+:root[data-theme="contrast"] .btn--link {
+  text-decoration: underline;
+}
+
+:root[data-theme="contrast"] .resource-table__row[data-selected] > td:first-child {
+  box-shadow: inset 8px 0 0 var(--text);
+}
+
+:root[data-theme="contrast"] .tabbar__tab[data-active="true"] {
+  border-bottom-width: 4px;
+}
+
+:root[data-theme="contrast"] .tabbar__tab[data-active="true"] [role="tab"],
+:root[data-theme="contrast"] .rd-tabs__tab[aria-current="true"],
+:root[data-theme="contrast"] .preferences-nav button[aria-current="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+:root[data-theme="contrast"] .rd-tabs__tab[aria-current="true"] {
+  border-bottom-width: 4px;
+}
+
+:root[data-theme="contrast"] .favorite-connections button[aria-pressed="true"],
+:root[data-theme="contrast"] .connection-marks__controls button[aria-current="true"],
+:root[data-theme="contrast"] .log-hist__bar[aria-pressed="true"] {
+  border-width: 3px;
+}
+
+/* High-contrast mode of the system: its own colours, with the focus ring in the highlight colour. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  .btn--primary,
+  .skip-links button {
+    border: 1px solid ButtonText;
+  }
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}

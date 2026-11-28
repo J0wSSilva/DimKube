@@ -1,0 +1,112 @@
+# One small object of the kinds the demo workload does not create, so every list of the tutorial has
+# something to show. Nothing here changes how the cluster behaves: webhooks and admission policies
+# only match a namespace label that no namespace has.
+apiVersion: v1
+kind: LimitRange
+metadata: { name: limites-padrao, namespace: team-a }
+spec:
+  limits:
+    - type: Container
+      default: { cpu: 100m, memory: 64Mi }
+      defaultRequest: { cpu: 5m, memory: 8Mi }
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: { name: cota-do-time, namespace: team-a }
+spec:
+  hard: { pods: "60", services: "20" }
+---
+apiVersion: v1
+kind: PodTemplate
+metadata: { name: modelo-relatorio, namespace: team-a }
+template:
+  metadata: { labels: { app: relatorio } }
+  spec:
+    containers:
+      - { name: relatorio, image: busybox:1.37, command: ["sh", "-c", "echo relatorio"] }
+---
+apiVersion: coordination.k8s.io/v1
+kind: Lease
+metadata: { name: lider-da-fila, namespace: team-a }
+spec: { holderIdentity: web-1, leaseDurationSeconds: 30 }
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata: { name: loja-importante }
+value: 1000
+description: Exemplo de prioridade para a loja
+---
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata: { name: isolado }
+handler: exemplo
+---
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata: { name: loja-ingress }
+spec: { controller: dimkube.test/ingress }
+---
+apiVersion: storage.k8s.io/v1
+kind: CSIDriver
+metadata: { name: csi.dimkube.test }
+spec: { attachRequired: false }
+---
+apiVersion: storage.k8s.io/v1
+kind: VolumeAttachment
+metadata: { name: anexo-de-exemplo }
+spec:
+  attacher: csi.dimkube.test
+  nodeName: loja-dev-node
+  source: { persistentVolumeName: volume-de-exemplo }
+---
+apiVersion: storage.k8s.io/v1
+kind: VolumeAttributesClass
+metadata: { name: disco-rapido }
+driverName: csi.dimkube.test
+parameters: { tipo: rapido }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata: { name: validar-loja }
+webhooks:
+  - name: validar.dimkube.test
+    admissionReviewVersions: ["v1"]
+    sideEffects: None
+    failurePolicy: Ignore
+    namespaceSelector: { matchLabels: { dimkube.test/nunca: "sim" } }
+    clientConfig: { service: { name: web, namespace: team-a, path: /validar } }
+    rules:
+      - { apiGroups: [""], apiVersions: ["v1"], operations: ["CREATE"], resources: ["pods"] }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingWebhookConfiguration
+metadata: { name: ajustar-loja }
+webhooks:
+  - name: ajustar.dimkube.test
+    admissionReviewVersions: ["v1"]
+    sideEffects: None
+    failurePolicy: Ignore
+    namespaceSelector: { matchLabels: { dimkube.test/nunca: "sim" } }
+    clientConfig: { service: { name: web, namespace: team-a, path: /ajustar } }
+    rules:
+      - { apiGroups: [""], apiVersions: ["v1"], operations: ["CREATE"], resources: ["pods"] }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata: { name: exigir-rotulo }
+spec:
+  failurePolicy: Ignore
+  matchConstraints:
+    resourceRules:
+      - { apiGroups: [""], apiVersions: ["v1"], operations: ["CREATE"], resources: ["configmaps"] }
+  validations:
+    - { expression: "has(object.metadata.labels)", message: "o objeto precisa de um rótulo" }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: exigir-rotulo-binding }
+spec:
+  policyName: exigir-rotulo
+  validationActions: ["Warn"]
+  matchResources:
+    namespaceSelector: { matchLabels: { dimkube.test/nunca: "sim" } }

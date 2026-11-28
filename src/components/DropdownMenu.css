@@ -1,0 +1,164 @@
+.menu {
+  margin-bottom: 8px;
+}
+
+.menu__label {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.menu__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-align: left;
+}
+
+.menu__button:hover,
+.menu__button[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+
+.menu__summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu__button[aria-expanded="true"] .icon {
+  transform: rotate(180deg);
+}
+
+.menu__panel {
+  margin-top: 4px;
+  padding: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.menu__search {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 6px 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.menu__search::placeholder {
+  color: var(--text-muted);
+}
+
+.menu__list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 6px;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-align: left;
+}
+
+.menu__item:hover {
+  background: var(--surface);
+}
+
+.menu__item[aria-current="true"] {
+  background: var(--accent-weak);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.menu__check {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius-sm);
+  color: var(--accent-ink);
+}
+
+.menu__item[aria-pressed="true"] .menu__check {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.menu__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * A context name wraps instead of being cut (two contexts called the same only differ at the end),
+ * and its mark and tag drop to the next line when the name needs the room.
+ */
+.menu__item--wrap {
+  flex-wrap: wrap;
+}
+
+.menu__text--wrap {
+  flex: 1 1 96px;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.menu__item--wrap .menu__tag {
+  margin-left: auto;
+}
+
+.menu__tag {
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.menu__empty {
+  margin: 4px 6px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* A windowed list (more than 200 names) has rows of one fixed height and no gap, so
+   the spacers that stand for the rows outside the page add up exactly. Keep MENU_ROW_HEIGHT equal. */
+.menu__list--rows {
+  display: block;
+}
+
+.menu__list--rows .menu__item {
+  height: 28px;
+  padding-top: 0;
+  padding-bottom: 0;
+  box-sizing: border-box;
+}

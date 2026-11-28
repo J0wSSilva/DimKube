@@ -1,0 +1,23 @@
+.context-error {
+  padding: 8px 12px;
+  background: var(--error-weak);
+  border: 1px solid var(--error);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.context-error strong {
+  color: var(--error);
+}
+
+.context-error--denied,
+.context-error--partial {
+  background: var(--warn-weak);
+  border-color: var(--warn);
+}
+
+.context-error--denied strong,
+.context-error--partial strong {
+  color: var(--warn);
+}

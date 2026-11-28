@@ -1,0 +1,41 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules/
+dist/
+dist-ssr
+test-results/
+playwright-report/
+src-tauri/target/
+
+# Credentials
+kubeconfig
+*.kubeconfig
+.kube/
+*.pem
+*.key
+.env
+.env.*
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+/coverage/
+
+# Release directories assembled by scripts/release (M13-02)
+/release/

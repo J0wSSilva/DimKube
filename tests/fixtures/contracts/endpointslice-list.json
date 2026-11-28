@@ -1,0 +1,48 @@
+{
+  "request": {
+    "kind": "endpointslices",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "discovery.k8s.io",
+            "version": "v1",
+            "resource": "endpointslices",
+            "namespace": "team-a",
+            "name": "db",
+            "uid": "ds-uid"
+          },
+          "uid": "ds-uid",
+          "name": "db",
+          "namespace": "team-a",
+          "status": "IPv6",
+          "detail": "Service: web; Endpoints: 2; ready: 1 true, 0 false, 1 não informados; serving: 0 true, 1 false, 1 não informados; terminating: 1 true, 0 false, 1 não informados",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null,
+          "labels": { "kubernetes.io/service-name": "web" }
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar endpointslices.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}

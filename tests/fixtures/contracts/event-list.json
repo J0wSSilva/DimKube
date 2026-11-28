@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "events",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "",
+            "version": "v1",
+            "resource": "events",
+            "namespace": "team-a",
+            "name": "web-1.17a",
+            "uid": "ev-uid"
+          },
+          "uid": "ev-uid",
+          "name": "web-1.17a",
+          "namespace": "team-a",
+          "status": "Warning",
+          "detail": "Motivo: BackOff; objeto: Pod/web-1; ocorrências: 4; última: 2026-10-21T11:59:00Z",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar events.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}

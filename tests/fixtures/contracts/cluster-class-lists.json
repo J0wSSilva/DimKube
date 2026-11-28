@@ -1,0 +1,942 @@
+{
+  "ingressclasses": {
+    "request": {
+      "kind": "ingressclasses",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "nginx",
+          "namespace": "ignored",
+          "uid": "ic-uid",
+          "annotations": {
+            "ingressclass.kubernetes.io/is-default-class": "true"
+          }
+        },
+        "spec": {
+          "controller": "k8s.io/ingress-nginx",
+          "parameters": {
+            "apiGroup": "k8s.example.com",
+            "kind": "IngressParameters",
+            "name": "external-lb",
+            "scope": "Namespace",
+            "namespace": "private-ns"
+          }
+        }
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "networking.k8s.io",
+              "version": "v1",
+              "resource": "ingressclasses",
+              "namespace": null,
+              "name": "nginx",
+              "uid": "ic-uid"
+            },
+            "uid": "ic-uid",
+            "name": "nginx",
+            "namespace": null,
+            "status": "Sim",
+            "detail": "Controlador: k8s.io/ingress-nginx; parâmetros: IngressParameters/external-lb",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar ingressclasses.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  },
+  "priorityclasses": {
+    "request": {
+      "kind": "priorityclasses",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "high",
+          "uid": "pc-uid"
+        },
+        "value": 1000000,
+        "globalDefault": false,
+        "preemptionPolicy": "Never",
+        "description": "private-description"
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "scheduling.k8s.io",
+              "version": "v1",
+              "resource": "priorityclasses",
+              "namespace": null,
+              "name": "high",
+              "uid": "pc-uid"
+            },
+            "uid": "pc-uid",
+            "name": "high",
+            "namespace": null,
+            "status": "1000000",
+            "detail": "Padrão global: Não; preempção: Never",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar priorityclasses.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  },
+  "runtimeclasses": {
+    "request": {
+      "kind": "runtimeclasses",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "gvisor",
+          "uid": "rc-uid"
+        },
+        "handler": "runsc",
+        "overhead": {
+          "podFixed": {
+            "cpu": "250m",
+            "memory": "120Mi"
+          }
+        },
+        "scheduling": {
+          "nodeSelector": {
+            "sandbox": "private-label"
+          },
+          "tolerations": [
+            {
+              "key": "a"
+            },
+            {
+              "key": "b"
+            }
+          ]
+        }
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "node.k8s.io",
+              "version": "v1",
+              "resource": "runtimeclasses",
+              "namespace": null,
+              "name": "gvisor",
+              "uid": "rc-uid"
+            },
+            "uid": "rc-uid",
+            "name": "gvisor",
+            "namespace": null,
+            "status": "runsc",
+            "detail": "Overhead: declarado; nodeSelector: 1; tolerations: 2",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar runtimeclasses.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  },
+  "csidrivers": {
+    "request": {
+      "kind": "csidrivers",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "ebs.csi.aws.com",
+          "uid": "cd-uid"
+        },
+        "spec": {
+          "attachRequired": true,
+          "podInfoOnMount": false,
+          "storageCapacity": true,
+          "fsGroupPolicy": "File",
+          "volumeLifecycleModes": ["Persistent", "Ephemeral"],
+          "tokenRequests": [
+            {
+              "audience": "private-audience"
+            }
+          ]
+        }
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "storage.k8s.io",
+              "version": "v1",
+              "resource": "csidrivers",
+              "namespace": null,
+              "name": "ebs.csi.aws.com",
+              "uid": "cd-uid"
+            },
+            "uid": "cd-uid",
+            "name": "ebs.csi.aws.com",
+            "namespace": null,
+            "status": "Sim",
+            "detail": "Informações do Pod: Não; capacidade: Sim; fsGroupPolicy: File; modos: Persistent, Ephemeral",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar csidrivers.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  },
+  "csinodes": {
+    "request": {
+      "kind": "csinodes",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "node-1",
+          "uid": "cn-uid"
+        },
+        "spec": {
+          "drivers": [
+            {
+              "name": "ebs.csi.aws.com",
+              "nodeID": "i-private",
+              "topologyKeys": ["topology.ebs.csi.aws.com/zone"],
+              "allocatable": {
+                "count": 25
+              }
+            },
+            {
+              "name": "efs.csi.aws.com",
+              "nodeID": "i-private2"
+            }
+          ]
+        }
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "storage.k8s.io",
+              "version": "v1",
+              "resource": "csinodes",
+              "namespace": null,
+              "name": "node-1",
+              "uid": "cn-uid"
+            },
+            "uid": "cn-uid",
+            "name": "node-1",
+            "namespace": null,
+            "status": "2",
+            "detail": "Drivers: ebs.csi.aws.com, efs.csi.aws.com",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar csinodes.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  },
+  "volumeattachments": {
+    "request": {
+      "kind": "volumeattachments",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "csi-abc",
+          "uid": "va-uid"
+        },
+        "spec": {
+          "attacher": "ebs.csi.aws.com",
+          "nodeName": "node-1",
+          "source": {
+            "persistentVolumeName": "pv-1"
+          }
+        },
+        "status": {
+          "attached": true,
+          "attachError": null
+        }
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "storage.k8s.io",
+              "version": "v1",
+              "resource": "volumeattachments",
+              "namespace": null,
+              "name": "csi-abc",
+              "uid": "va-uid"
+            },
+            "uid": "va-uid",
+            "name": "csi-abc",
+            "namespace": null,
+            "status": "Sim",
+            "detail": "Attacher: ebs.csi.aws.com; nó: node-1; volume: pv-1; erro: Não",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar volumeattachments.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  },
+  "volumeattributesclasses": {
+    "request": {
+      "kind": "volumeattributesclasses",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "gold",
+          "uid": "vac-uid"
+        },
+        "driverName": "ebs.csi.aws.com",
+        "parameters": {
+          "iops": "16000",
+          "throughput": "private-throughput"
+        }
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "storage.k8s.io",
+              "version": "v1",
+              "resource": "volumeattributesclasses",
+              "namespace": null,
+              "name": "gold",
+              "uid": "vac-uid"
+            },
+            "uid": "vac-uid",
+            "name": "gold",
+            "namespace": null,
+            "status": "ebs.csi.aws.com",
+            "detail": "Parâmetros declarados: 2",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar volumeattributesclasses.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  },
+  "certificatesigningrequests": {
+    "request": {
+      "kind": "certificatesigningrequests",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "client-csr",
+          "namespace": "ignored",
+          "uid": "csr-uid"
+        },
+        "spec": {
+          "request": "private-csr-request-base64",
+          "signerName": "kubernetes.io/kube-apiserver-client",
+          "username": "system:admin",
+          "uid": "private-requester-uid",
+          "groups": ["private-group-a", "private-group-b"],
+          "extra": {
+            "scopes": ["private-extra"]
+          },
+          "usages": ["client auth", "digital signature"],
+          "expirationSeconds": 3600
+        },
+        "status": {
+          "conditions": [
+            {
+              "type": "Approved",
+              "status": "True",
+              "reason": "AutoApproved",
+              "message": "private-condition-message"
+            }
+          ],
+          "certificate": "private-certificate-base64"
+        }
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "certificates.k8s.io",
+              "version": "v1",
+              "resource": "certificatesigningrequests",
+              "namespace": null,
+              "name": "client-csr",
+              "uid": "csr-uid"
+            },
+            "uid": "csr-uid",
+            "name": "client-csr",
+            "namespace": null,
+            "status": "Approved,Issued",
+            "detail": "Signatário: kubernetes.io/kube-apiserver-client; usuário: system:admin; grupos: 2; usos: client auth, digital signature; validade pedida: 3600 s",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar certificatesigningrequests.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  },
+  "validatingwebhookconfigurations": {
+    "request": {
+      "kind": "validatingwebhookconfigurations",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "pods.example.com",
+          "namespace": "ignored",
+          "uid": "vwc-uid"
+        },
+        "webhooks": [
+          {
+            "name": "private-webhook-name-a",
+            "clientConfig": {
+              "url": "https://private-url.example.com/validate",
+              "caBundle": "private-ca-bundle"
+            },
+            "rules": [
+              {
+                "operations": ["CREATE", "UPDATE"],
+                "apiGroups": [""],
+                "resources": ["pods"]
+              },
+              {
+                "operations": ["CREATE"],
+                "apiGroups": ["apps"],
+                "resources": ["private-resource"]
+              }
+            ],
+            "failurePolicy": "Fail",
+            "matchPolicy": "Equivalent",
+            "sideEffects": "None",
+            "timeoutSeconds": 5,
+            "namespaceSelector": {
+              "matchLabels": {
+                "team": "private-selector"
+              }
+            },
+            "objectSelector": {
+              "matchLabels": {
+                "app": "private-object"
+              }
+            },
+            "admissionReviewVersions": ["v1"],
+            "matchConditions": [
+              {
+                "name": "private-condition",
+                "expression": "private-cel"
+              }
+            ]
+          },
+          {
+            "name": "private-webhook-name-b",
+            "clientConfig": {
+              "service": {
+                "namespace": "private-svc-ns",
+                "name": "private-svc",
+                "path": "/private-path",
+                "port": 8443
+              }
+            },
+            "rules": [
+              {
+                "operations": ["*"],
+                "apiGroups": ["*"],
+                "resources": ["*"]
+              }
+            ],
+            "failurePolicy": "Ignore",
+            "matchPolicy": "Equivalent",
+            "sideEffects": "None",
+            "timeoutSeconds": 10
+          }
+        ]
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "admissionregistration.k8s.io",
+              "version": "v1",
+              "resource": "validatingwebhookconfigurations",
+              "namespace": null,
+              "name": "pods.example.com",
+              "uid": "vwc-uid"
+            },
+            "uid": "vwc-uid",
+            "name": "pods.example.com",
+            "namespace": null,
+            "status": "2",
+            "detail": "failurePolicy: Fail, Ignore; sideEffects: None; timeout: 5 s, 10 s; matchPolicy: Equivalent; regras: 3; operações: CREATE, UPDATE, *",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar validatingwebhookconfigurations.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  },
+  "mutatingwebhookconfigurations": {
+    "request": {
+      "kind": "mutatingwebhookconfigurations",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "defaults.example.com",
+          "namespace": "ignored",
+          "uid": "mwc-uid"
+        },
+        "webhooks": [
+          {
+            "name": "private-webhook-name",
+            "clientConfig": {
+              "service": {
+                "namespace": "private-svc-ns",
+                "name": "private-svc",
+                "path": "/private-path"
+              },
+              "caBundle": "private-ca-bundle"
+            },
+            "rules": [
+              {
+                "operations": ["CREATE"],
+                "apiGroups": [""],
+                "resources": ["pods"]
+              }
+            ],
+            "failurePolicy": "Fail",
+            "matchPolicy": "Equivalent",
+            "sideEffects": "NoneOnDryRun",
+            "reinvocationPolicy": "IfNeeded",
+            "timeoutSeconds": 10,
+            "objectSelector": {
+              "matchLabels": {
+                "app": "private-object"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "admissionregistration.k8s.io",
+              "version": "v1",
+              "resource": "mutatingwebhookconfigurations",
+              "namespace": null,
+              "name": "defaults.example.com",
+              "uid": "mwc-uid"
+            },
+            "uid": "mwc-uid",
+            "name": "defaults.example.com",
+            "namespace": null,
+            "status": "1",
+            "detail": "failurePolicy: Fail; sideEffects: NoneOnDryRun; timeout: 10 s; matchPolicy: Equivalent; reinvocationPolicy: IfNeeded; regras: 1; operações: CREATE",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar mutatingwebhookconfigurations.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  },
+  "validatingadmissionpolicies": {
+    "request": {
+      "kind": "validatingadmissionpolicies",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "replica-limit.example.com",
+          "namespace": "ignored",
+          "uid": "vap-uid"
+        },
+        "spec": {
+          "failurePolicy": "Fail",
+          "paramKind": {
+            "apiVersion": "rules.example.com/v1",
+            "kind": "ReplicaLimit"
+          },
+          "matchConstraints": {
+            "resourceRules": [
+              {
+                "apiGroups": ["apps"],
+                "apiVersions": ["v1"],
+                "operations": ["CREATE", "UPDATE"],
+                "resources": ["deployments"]
+              }
+            ],
+            "namespaceSelector": {
+              "matchLabels": {
+                "team": "private-selector"
+              }
+            }
+          },
+          "validations": [
+            {
+              "expression": "object.spec.replicas <= params.maxReplicas /* private-cel */",
+              "message": "private-message"
+            },
+            {
+              "expression": "true",
+              "messageExpression": "'private-message-expression'"
+            }
+          ],
+          "variables": [
+            {
+              "name": "private-variable",
+              "expression": "private-variable-cel"
+            }
+          ],
+          "auditAnnotations": [
+            {
+              "key": "private-audit",
+              "valueExpression": "private-audit-cel"
+            }
+          ],
+          "matchConditions": [
+            {
+              "name": "private-condition",
+              "expression": "private-condition-cel"
+            }
+          ]
+        }
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "admissionregistration.k8s.io",
+              "version": "v1",
+              "resource": "validatingadmissionpolicies",
+              "namespace": null,
+              "name": "replica-limit.example.com",
+              "uid": "vap-uid"
+            },
+            "uid": "vap-uid",
+            "name": "replica-limit.example.com",
+            "namespace": null,
+            "status": "Fail",
+            "detail": "Validações: 2; variáveis: 1; paramKind: ReplicaLimit; regras: 1",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar validatingadmissionpolicies.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  },
+  "validatingadmissionpolicybindings": {
+    "request": {
+      "kind": "validatingadmissionpolicybindings",
+      "contexts": ["connection-a", "connection-b"],
+      "namespace": "team-a"
+    },
+    "items": [
+      {
+        "metadata": {
+          "name": "replica-limit-binding.example.com",
+          "namespace": "ignored",
+          "uid": "vapb-uid"
+        },
+        "spec": {
+          "policyName": "replica-limit.example.com",
+          "validationActions": ["Deny", "Audit"],
+          "paramRef": {
+            "name": "private-param-name",
+            "namespace": "private-param-ns",
+            "parameterNotFoundAction": "Deny",
+            "selector": {
+              "matchLabels": {
+                "team": "private-param-selector"
+              }
+            }
+          },
+          "matchResources": {
+            "namespaceSelector": {
+              "matchLabels": {
+                "team": "private-selector"
+              }
+            },
+            "objectSelector": {
+              "matchLabels": {
+                "app": "private-object"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "response": [
+      {
+        "context": "connection-a",
+        "ok": true,
+        "rows": [
+          {
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "admissionregistration.k8s.io",
+              "version": "v1",
+              "resource": "validatingadmissionpolicybindings",
+              "namespace": null,
+              "name": "replica-limit-binding.example.com",
+              "uid": "vapb-uid"
+            },
+            "uid": "vapb-uid",
+            "name": "replica-limit-binding.example.com",
+            "namespace": null,
+            "status": "Deny, Audit",
+            "detail": "Política: replica-limit.example.com; paramRef: declarado",
+            "ready": null,
+            "restarts": null,
+            "ageSeconds": null
+          }
+        ],
+        "error": null,
+        "partial": false,
+        "denied": false,
+        "continuation": null
+      },
+      {
+        "context": "connection-b",
+        "ok": false,
+        "rows": [],
+        "error": "Sem permissão para listar validatingadmissionpolicybindings.",
+        "partial": false,
+        "denied": true,
+        "continuation": null
+      }
+    ]
+  }
+}

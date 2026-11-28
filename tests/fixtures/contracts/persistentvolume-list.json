@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "persistentvolumes",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "",
+            "version": "v1",
+            "resource": "persistentvolumes",
+            "namespace": null,
+            "name": "data-volume",
+            "uid": "pv-uid"
+          },
+          "uid": "pv-uid",
+          "name": "data-volume",
+          "namespace": null,
+          "status": "Bound",
+          "detail": "Capacidade: 10Gi; classe: fast; acesso: RWO; recuperação: Retain; claim: team-a/data",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar persistentvolumes.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}

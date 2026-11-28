@@ -1,0 +1,48 @@
+{
+  "platform": "windows",
+  "verdict": "fail",
+  "checks": [
+    {
+      "id": "connections",
+      "status": "ok",
+      "code": "connections-loaded",
+      "value": "2",
+      "scope": null
+    },
+    {
+      "id": "connections",
+      "status": "warn",
+      "code": "connections-untrusted",
+      "value": "1",
+      "scope": null
+    },
+    {
+      "id": "kubectl",
+      "status": "warn",
+      "code": "kubectl-missing",
+      "value": null,
+      "scope": null
+    },
+    {
+      "id": "shells",
+      "status": "warn",
+      "code": "shells-none",
+      "value": null,
+      "scope": null
+    },
+    {
+      "id": "proxy",
+      "status": "ok",
+      "code": "proxy-none",
+      "value": null,
+      "scope": null
+    },
+    {
+      "id": "plugin",
+      "status": "fail",
+      "code": "plugin-missing",
+      "value": "ghost",
+      "scope": null
+    }
+  ]
+}

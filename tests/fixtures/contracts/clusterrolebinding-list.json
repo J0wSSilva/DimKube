@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "clusterrolebindings",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "rbac.authorization.k8s.io",
+            "version": "v1",
+            "resource": "clusterrolebindings",
+            "namespace": null,
+            "name": "read-pods",
+            "uid": "crb-uid"
+          },
+          "uid": "crb-uid",
+          "name": "read-pods",
+          "namespace": null,
+          "status": "3",
+          "detail": "Referência: ClusterRole/pod-reader; subjects: 3; usuários: 1; grupos: 1; ServiceAccounts: 1; outros: 0",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar clusterrolebindings.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}
