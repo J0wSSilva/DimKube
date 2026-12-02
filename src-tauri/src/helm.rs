@@ -215,6 +215,7 @@ pub(crate) fn rows(connection_id: &str, items: &[Value], now: i64) -> Vec<Resour
                     .created
                     .and_then(|created| age_seconds(&created, now)),
                 labels: Default::default(),
+                managed_by: Default::default(),
             }
         })
         .collect();

@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { MAX_BATCH, batchPhrase, batchable } from "../lib/batch-contract";
 import { invokeCommand } from "../lib/ipc";
 import { resourceRowKey, type TableRow } from "../lib/resources";
-import type { ApplyState, BatchItem, ResourceRef } from "../types";
+import type { ApplyState, BatchItem, GitOpsMark, ResourceRef } from "../types";
+import { GitOpsBatchNotice } from "./GitOpsNotice";
 import { OUTCOME_LABELS } from "./OutcomeBox";
 import { rich, useI18n, type Said } from "../lib/i18n-context";
 import { blockedNames } from "../lib/write-guard";
@@ -38,6 +39,8 @@ export function BatchDelete({
   const [connection, setConnection] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const [targets, setTargets] = useState<ResourceRef[]>([]);
+  // The marks of those same rows, as the list had them when they were reviewed.
+  const [marks, setMarks] = useState<(GitOpsMark[] | undefined)[]>([]);
   const [typed, setTyped] = useState("");
   const [id, setId] = useState<string | null>(null);
   const [results, setResults] = useState<BatchItem[]>([]);
@@ -162,6 +165,7 @@ export function BatchDelete({
     setPhase("closed");
     setChosen([]);
     setTargets([]);
+    setMarks([]);
     setTyped("");
     setId(null);
     setResults([]);
@@ -256,11 +260,9 @@ export function BatchDelete({
               className="btn"
               disabled={chosen.length === 0}
               onClick={() => {
-                setTargets(
-                  listed
-                    .filter((row) => chosen.includes(resourceRowKey(row)!))
-                    .map((row) => row.reference!),
-                );
+                const reviewed = listed.filter((row) => chosen.includes(resourceRowKey(row)!));
+                setTargets(reviewed.map((row) => row.reference!));
+                setMarks(reviewed.map((row) => row.managedBy));
                 setTyped("");
                 setPhase("confirm");
               }}
@@ -290,6 +292,7 @@ export function BatchDelete({
               </li>
             ))}
           </ul>
+          <GitOpsBatchNotice chosen={marks} />
           <label>
             {rich(t("bd.type"), {
               phrase: <strong>{batchPhrase(targets.length, language)}</strong>,

@@ -12,6 +12,8 @@ mod delete_batch_transport;
 mod deployment_rollback_transport;
 #[path = "tests/diagnostics_transport.rs"]
 mod diagnostics_transport;
+#[path = "tests/gitops_transport.rs"]
+mod gitops_transport;
 #[path = "tests/helm_transport.rs"]
 mod helm_transport;
 #[path = "tests/kubectl_connection.rs"]

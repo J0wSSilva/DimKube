@@ -322,7 +322,7 @@ function AppBody({ prefs }: { prefs: PreferencesApi }) {
     (row || document.getElementById(target.tab))?.focus();
   }, [activeTab, sideRaw, detailTabs]);
 
-  function openDetail(row: TableRow) {
+  function openDetail(row: TableRow, unlisted?: boolean) {
     const key = resourceRowKey(row);
     if (!key) return;
     const existing = detailTabs.find((tab) => tab.key === key);
@@ -330,7 +330,7 @@ function AppBody({ prefs }: { prefs: PreferencesApi }) {
     if (!existing)
       setDetailTabs((previous) => [
         ...previous,
-        { id, key, row, capturedAt: fetchedAt ?? Date.now() },
+        { id, key, row, capturedAt: fetchedAt ?? Date.now(), unlisted },
       ]);
     focusTarget.current = { tab: id };
     // With a split open and the list selected, the object opens next to the list (master and
@@ -2191,18 +2191,21 @@ function AppBody({ prefs }: { prefs: PreferencesApi }) {
                         onClose={() => closeDetail(tab.id)}
                         watchEnabled={watchEnabled}
                         onOpenRelation={(reference) =>
-                          openDetail({
-                            context: reference.connectionId,
-                            reference,
-                            uid: reference.uid,
-                            name: reference.name,
-                            namespace: reference.namespace,
-                            status: null,
-                            detail: null,
-                            ready: null,
-                            restarts: null,
-                            ageSeconds: null,
-                          })
+                          openDetail(
+                            {
+                              context: reference.connectionId,
+                              reference,
+                              uid: reference.uid,
+                              name: reference.name,
+                              namespace: reference.namespace,
+                              status: null,
+                              detail: null,
+                              ready: null,
+                              restarts: null,
+                              ageSeconds: null,
+                            },
+                            true,
+                          )
                         }
                       />
                     </div>

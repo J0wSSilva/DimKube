@@ -177,6 +177,7 @@ fn pods_map_phase_reason_ready_restarts_and_age() {
             restarts: Some(3),
             age_seconds: Some(2400),
             labels: Default::default(),
+            managed_by: Default::default(),
         }
     );
     assert_eq!(
@@ -192,6 +193,7 @@ fn pods_map_phase_reason_ready_restarts_and_age() {
             restarts: None,
             age_seconds: None,
             labels: Default::default(),
+            managed_by: Default::default(),
         }
     );
 }
@@ -347,6 +349,7 @@ fn one_failing_context_does_not_erase_the_others() {
             restarts: None,
             age_seconds: None,
             labels: Default::default(),
+            managed_by: Default::default(),
         }],
         partial: false,
         continuation: None,

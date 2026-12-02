@@ -351,6 +351,7 @@ pub(super) fn rows_from_list(
                 .map(|item| {
                     let mut row = custom_row(item, now, api);
                     row.reference = reference(connection_id, api, &row);
+                    row.managed_by = crate::gitops::marks(item, &api.group, &api.kind);
                     row
                 })
                 .collect()

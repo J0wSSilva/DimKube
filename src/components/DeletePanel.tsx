@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { invokeCommand } from "../lib/ipc";
 import type { ApplyOutcome, ResourceRef } from "../types";
+import { GitOpsNotice } from "./GitOpsNotice";
 import { OutcomeBox } from "./OutcomeBox";
 import { rich, useI18n, type Said } from "../lib/i18n-context";
 import type { MessageKey } from "../lib/i18n";
@@ -136,6 +137,7 @@ export function DeletePanel({
               {t(impact.text)}
             </p>
           )}
+          <GitOpsNotice beforeWrite />
           <label>
             {rich(t("dp.type"), { name: <strong>{reference.name}</strong> })}{" "}
             <input

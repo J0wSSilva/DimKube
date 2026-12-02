@@ -2060,6 +2060,20 @@ export const ptBR = {
   "rd.revisionsError": "Não foi possível ler o histórico: {error}",
   "rd.revisionsPartial": "Histórico parcial: só parte das revisões foi lida.",
   "rd.revisionsNone": "Nenhuma revisão retornada para esta release.",
+  "go.label": "Gerenciado por GitOps",
+  "go.observed": "Observado:",
+  "go.hypothesis": "Hipótese:",
+  "go.argocd": "marcado como gerenciado pela Application {owner} (Argo CD).",
+  "go.kustomization": "marcado como gerenciado pela Kustomization {owner} (Flux).",
+  "go.helmRelease": "marcado como gerenciado pela HelmRelease {owner} (Flux).",
+  "go.annotatedDisabled": "A reconciliação está desativada neste objeto.",
+  "go.revert": "uma mudança manual pode ser revertida ou divergir do Git.",
+  "go.notReconciled": "o Flux não reconcilia este objeto.",
+  "go.unread":
+    "O DimKube ainda não leu os metadados deste objeto nesta aba: não dá para dizer se o Argo CD ou o Flux o gerenciam. Carregue os detalhes para conferir.",
+  "go.batch": "marcados como gerenciados pelo Argo CD ou pelo Flux: {count} de {total}.",
+  "go.batchDisabled": "Com a reconciliação do Flux desativada: {count}.",
+  "go.batchRevert": "um item excluído pode ser recriado ou divergir do Git.",
   "rd.helmReadOnly":
     "Release do Helm, só leitura: o YAML mostra os metadados do registro da revisão; o conteúdo da release (chart, valores e manifestos) nunca é lido pelo DimKube. Para alterar ou remover, use o Helm.",
   "rd.help.helmreleases":

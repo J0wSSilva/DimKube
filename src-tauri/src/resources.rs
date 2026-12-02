@@ -1,6 +1,7 @@
 //! The resource kinds the UI can list, and the pure mapping from the API's JSON
 //! to table rows. Nothing here does I/O, so all of it is tested without a cluster.
 
+use crate::gitops;
 use crate::{pod_row, str_at};
 use kube::core::GroupVersionKind;
 use serde::{Deserialize, Serialize};
@@ -405,6 +406,8 @@ pub struct ResourceRow {
     /// `labels_of`. Empty labels are not sent.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub labels: BTreeMap<String, String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub managed_by: Vec<gitops::Mark>,
 }
 
 /// Outcome for one context. A failing context carries its own fixed message and
@@ -502,6 +505,7 @@ pub fn rows_from_list(
             if kind == Kind::Helmreleases {
                 return crate::helm::rows(connection_id, items, now);
             }
+            let gvk = kind.gvk();
             items
                 .iter()
                 .map(|item| {
@@ -510,6 +514,7 @@ pub fn rows_from_list(
                         row.namespace = None;
                     }
                     row.reference = kind.reference(connection_id, &row);
+                    row.managed_by = gitops::marks(item, &gvk.group, &gvk.kind);
                     row
                 })
                 .collect()
@@ -530,6 +535,7 @@ pub(crate) fn base(item: &Value, now: i64) -> ResourceRow {
         age_seconds: str_at(item, "/metadata/creationTimestamp")
             .and_then(|created| age_seconds(&created, now)),
         labels: labels_of(item),
+        managed_by: Vec::new(),
     }
 }
 

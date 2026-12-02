@@ -2052,6 +2052,20 @@ export const en: Record<MessageKey, Message> = {
   "rd.revisionsError": "Could not read the history: {error}",
   "rd.revisionsPartial": "Partial history: only part of the revisions was read.",
   "rd.revisionsNone": "No revision returned for this release.",
+  "go.label": "Managed by GitOps",
+  "go.observed": "Observed:",
+  "go.hypothesis": "Hypothesis:",
+  "go.argocd": "marked as managed by the Application {owner} (Argo CD).",
+  "go.kustomization": "marked as managed by the Kustomization {owner} (Flux).",
+  "go.helmRelease": "marked as managed by the HelmRelease {owner} (Flux).",
+  "go.annotatedDisabled": "Reconciliation is disabled on this object.",
+  "go.revert": "a manual change may be reverted or may drift from Git.",
+  "go.notReconciled": "Flux does not reconcile this object.",
+  "go.unread":
+    "DimKube has not read this object's metadata in this tab yet, so it cannot tell whether Argo CD or Flux manages it. Load the details to check.",
+  "go.batch": "marked as managed by Argo CD or Flux: {count} of {total}.",
+  "go.batchDisabled": "With Flux reconciliation disabled: {count}.",
+  "go.batchRevert": "a deleted item may be created again or may drift from Git.",
   "rd.helmReadOnly":
     "Helm release, read only: the YAML shows the metadata of the revision's record; the content of the release (chart, values and manifests) is never read by DimKube. To change or remove it, use Helm.",
   "rd.help.helmreleases":

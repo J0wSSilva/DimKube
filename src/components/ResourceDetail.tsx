@@ -10,6 +10,8 @@ import { TargetTerminal } from "./TargetTerminal";
 import { controllerReference } from "../lib/terminal-contract";
 import { PortForwardPanel } from "./PortForwardPanel";
 import { DeletePanel } from "./DeletePanel";
+import { GitOpsNotice } from "./GitOpsNotice";
+import { GitOpsProvider, type GitOpsState } from "../lib/gitops-context";
 import { WorkloadPanel } from "./WorkloadPanel";
 import type {
   Relation,
@@ -20,6 +22,7 @@ import type {
   RelationsSnapshot,
   ResourceMetrics,
   ResourceDetailSnapshot,
+  GitOpsMark,
   ResourceRef,
   ResourceRow,
 } from "../types";
@@ -47,6 +50,8 @@ export type DetailTab = {
   capturedAt: number;
   /** Put back from the previous run: its identity only, nothing was queried. */
   restored?: boolean;
+  /** Opened from a reference alone (a relation): its row did not come from a listing. */
+  unlisted?: boolean;
 };
 
 const RELATION_TITLES: Record<RelationSection["id"], MessageKey> = {
@@ -257,6 +262,8 @@ export function ResourceDetail({
   const [gone, setGone] = useState<Gone | null>(null);
   const lifecycleRef = useRef<Lifecycle>("present");
   const lastSeen = useRef<{ snapshot: ResourceDetailSnapshot; at: number } | null>(null);
+  // Kept while the detail is loaded again, so that a failed reload does not drop the warning.
+  const [readMarks, setReadMarks] = useState<readonly GitOpsMark[] | null>(null);
   const watched = useWatch(
     watchEnabled && active && !secret && !helm,
     [
@@ -335,6 +342,7 @@ export function ResourceDetail({
     setSnapshot(null);
     setLoadedAt(null);
     lastSeen.current = null;
+    setReadMarks(null);
     setRevealed(false);
     setEditing(false);
     setPatching(false);
@@ -368,6 +376,7 @@ export function ResourceDetail({
       setSnapshot(value);
       setLoadedAt(at);
       lastSeen.current = { snapshot: value, at };
+      setReadMarks(value.gitops ?? []);
       // The cluster answered with this very object (its identity was checked): it is here.
       lifecycleRef.current = "present";
       setGone(null);
@@ -507,487 +516,312 @@ export function ResourceDetail({
   const viewId = (id: DetailView) => `${tab.id}-view-${id}`;
   const needDetails = <p className="muted">{secret ? t("rd.helpSecret") : t("rd.loadFirst")}</p>;
   const block = goneBlock(gone, ref.name);
+  // What the detail read wins; before that, what the listing (or its stream) said about the row.
+  const gitops: GitOpsState = {
+    marks: readMarks ?? (liveRow ?? tab.row).managedBy ?? [],
+    unread: readMarks === null && !liveRow && (tab.restored === true || tab.unlisted === true),
+  };
   return (
     <ObjectGoneProvider connectionId={ref.connectionId} block={block}>
-      <section
-        className="main__panel resource-detail"
-        role="tabpanel"
-        id={`${tab.id}-panel`}
-        aria-labelledby={tab.id}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            onClose();
-          }
-        }}
-      >
-        <header className="rd-header">
-          <div className="rd-header__title">
-            <h1>{helm ? (tab.row.name ?? ref.name) : ref.name}</h1>
-            <p className="rd-header__meta">
-              {ref.resource} · {ref.namespace ?? t("rd.clusterScope")} · {contextLabel}
-            </p>
-          </div>
-          <div className="rd-header__actions">
-            <button type="button" className="btn" disabled={busy} onClick={() => void load()}>
-              {loading ? t("rd.loading") : secret ? t("rd.openSecret") : t("rd.loadDetails")}
-            </button>
-            <button type="button" className="btn" onClick={onClose}>
-              {t("rd.close")} <kbd>Esc</kbd>
-            </button>
-          </div>
-        </header>
-        {tab.restored && snapshot === null && (
-          <p role="status" className="muted">
-            {t("rd.restored")}
-          </p>
-        )}
-        <p className="muted rd-captured">
-          {tab.restored ? t("rd.preserves") : t("rd.capturedAt", { time: time(tab.capturedAt) })}
-          {watchEnabled ? t("rd.liveSuffix") : "."}
-        </p>
-        {gone && (
-          <p
-            role="alert"
-            className="live-status live-status--stale rd-gone"
-            data-object-gone={gone.state}
-          >
-            {t(GONE_TEXT[gone.state][gone.how], { uid: ref.uid, time: time(gone.at) })}
-          </p>
-        )}
-        {loading && <p role="status">{t("rd.querying")}</p>}
-        {error && <p role="alert">{say(error)}</p>}
-        {secret && snapshot && (
-          <div className="rd-secret">
-            <p role="status">{t("rd.secretLoaded")}</p>
-            {!revealed && (
-              <button type="button" className="btn" onClick={() => setRevealed(true)}>
-                {t("rd.reveal")}
+      <GitOpsProvider value={gitops}>
+        <section
+          className="main__panel resource-detail"
+          role="tabpanel"
+          id={`${tab.id}-panel`}
+          aria-labelledby={tab.id}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              onClose();
+            }
+          }}
+        >
+          <header className="rd-header">
+            <div className="rd-header__title">
+              <h1>{helm ? (tab.row.name ?? ref.name) : ref.name}</h1>
+              <p className="rd-header__meta">
+                {ref.resource} · {ref.namespace ?? t("rd.clusterScope")} · {contextLabel}
+              </p>
+            </div>
+            <div className="rd-header__actions">
+              <button type="button" className="btn" disabled={busy} onClick={() => void load()}>
+                {loading ? t("rd.loading") : secret ? t("rd.openSecret") : t("rd.loadDetails")}
               </button>
-            )}
-            <button type="button" className="btn" onClick={conceal}>
-              {t("rd.conceal")}
-            </button>
-          </div>
-        )}
-        <nav className="rd-tabs" aria-label={t("rd.tabsLabel")}>
-          {views.map((entry) => (
-            <button
-              key={entry.id}
-              type="button"
-              aria-current={entry.id === shownView ? "true" : undefined}
-              aria-controls={viewId(entry.id)}
-              className="rd-tabs__tab"
-              onClick={() => setView(entry.id)}
-            >
-              {entry.label}
-              {entry.count !== undefined && (
-                <span
-                  className="rd-tabs__count"
-                  aria-label={t("rd.tabCount", { count: entry.count })}
-                >
-                  {entry.count}
-                </span>
-              )}
-            </button>
-          ))}
-        </nav>
-
-        <div className="rd-view" id={viewId("overview")} hidden={shownView !== "overview"}>
-          <div className="rd-cards">
-            <section className="rd-card rd-card--wide" aria-label={t("rd.cardSummary")}>
-              <h2>{t("rd.cardSummary")}</h2>
-              <dl>
-                <dt>{t("rd.context")}</dt>
-                <dd>{contextLabel}</dd>
-                <dt>ConnectionId</dt>
-                <dd>{ref.connectionId}</dd>
-                <dt>{t("rd.namespace")}</dt>
-                <dd>{ref.namespace ?? t("rd.clusterScope")}</dd>
-                <dt>{t("rd.gvr")}</dt>
-                <dd>
-                  {ref.group || "core"} / {ref.version} / {ref.resource}
-                </dd>
-                <dt>{t("rd.name")}</dt>
-                <dd>{ref.name}</dd>
-                <dt>UID</dt>
-                <dd>{ref.uid}</dd>
-                {liveStatus && (
-                  <>
-                    <dt>{t("rd.live")}</dt>
-                    <dd>
-                      {tb(WATCH_LABELS[liveStatus.phase])}
-                      {liveStatus.message ? " · " + tb(liveStatus.message) : ""}
-                    </dd>
-                  </>
-                )}
-                <dt>{t(stateLabel(ref.resource, custom))}</dt>
-                <dd>
-                  {["statefulsets", "replicasets", "daemonsets"].includes(ref.resource)
-                    ? tb((liveRow ?? tab.row).ready ?? "—")
-                    : tb((liveRow ?? tab.row).status ?? "—")}
-                </dd>
-                <dt>{t(detailLabel(ref.resource, custom))}</dt>
-                <dd>{tb((liveRow ?? tab.row).detail ?? "—")}</dd>
-              </dl>
-              {secret && <p>{t("rd.helpSecret")}</p>}
-              {custom && (
-                <p>
-                  {t("rd.helpCustom", {
-                    kind: `${ref.resource}.${ref.group}`,
-                    version: ref.version,
-                    scope: ref.namespace === null ? t("rd.scopeCluster") : t("rd.scopeNamespaced"),
-                  })}
-                </p>
-              )}
-              {HELP[ref.resource] && <p>{t(HELP[ref.resource])}</p>}
-            </section>
-            {detailShown && (
-              <section className="rd-card" aria-label={t("rd.cardLabels")}>
-                <h2>{t("rd.cardLabels")}</h2>
-                {labels.length === 0 ? (
-                  <p className="muted">{t("rd.noLabels")}</p>
-                ) : (
-                  <ul className="rd-labels">
-                    {labels.map(([key, value]) => (
-                      <li key={key}>
-                        <span className="rd-labels__key">{key}</span>
-                        <span className="rd-labels__value">{text(value)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            )}
-            {helm && detailShown && (
-              <section className="rd-card rd-card--wide" aria-label={t("rd.revisionsLabel")}>
-                <h2>{t("rd.revisions")}</h2>
-                {snapshot.revisionsError && (
-                  <p role="alert">
-                    {t("rd.revisionsError", { error: tb(snapshot.revisionsError) })}
-                  </p>
-                )}
-                {snapshot.revisionsPartial && <p role="alert">{t("rd.revisionsPartial")}</p>}
-                {!snapshot.revisionsError && (snapshot.revisions ?? []).length === 0 && (
-                  <p>{t("rd.revisionsNone")}</p>
-                )}
-                {(snapshot.revisions ?? []).length > 0 && (
-                  <table aria-label={t("rd.revisionsLabel")}>
-                    <thead>
-                      <tr>
-                        <th>{t("rd.colRevision")}</th>
-                        <th>{t("rd.sStatus")}</th>
-                        <th>{t("rd.colUpdated")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(snapshot.revisions ?? []).map((entry, index) => (
-                        <tr key={`${entry.revision ?? "no-revision"}-${index}`}>
-                          <td>
-                            {entry.revision ?? "—"}
-                            {index === 0 ? ` (${t("rd.revisionLatest")})` : ""}
-                          </td>
-                          <td>{entry.status ?? "—"}</td>
-                          <td>{entry.updated ?? "—"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </section>
-            )}
-            {!secret && !helm && (
-              <section className="rd-card rd-card--wide" aria-label={t("rd.relationsLabel")}>
-                <h2>{t("rd.relations")}</h2>
-                <p>{t("rd.relationsHelp")}</p>
-                <button
-                  type="button"
-                  className="btn"
-                  disabled={busy}
-                  onClick={() => void loadRelations()}
-                >
-                  {relationsLoading ? t("rd.relationsLoading") : t("rd.loadRelations")}
-                </button>
-                {relationsLoading && <p role="status">{t("rd.queryingRelations")}</p>}
-                {relationsError && <p role="alert">{say(relationsError)}</p>}
-                {relations?.sections.map((relationSection) => (
-                  <div
-                    key={relationSection.id}
-                    role="group"
-                    aria-label={t(RELATION_TITLES[relationSection.id])}
-                  >
-                    <h3>{t(RELATION_TITLES[relationSection.id])}</h3>
-                    {relationSection.error && (
-                      <p role="alert">
-                        {relationSection.denied ? t("rd.noAccess") : t("rd.unavailableColon")}{" "}
-                        {tb(relationSection.error)}
-                      </p>
-                    )}
-                    {relationSection.note && <p>{tb(relationSection.note)}</p>}
-                    {relationSection.truncated && <p role="alert">{t("rd.partial")}</p>}
-                    {!relationSection.error &&
-                      relationSection.items.length === 0 &&
-                      !relationSection.note && <p>{t("rd.noneDeclared")}</p>}
-                    {relationSection.items.length > 0 && (
-                      <table
-                        aria-label={t("rd.relationsOf", {
-                          title: t(RELATION_TITLES[relationSection.id]),
-                        })}
-                      >
-                        <thead>
-                          <tr>
-                            <th>{t("rd.colType")}</th>
-                            <th>{t("rd.name")}</th>
-                            <th>{t("rd.namespace")}</th>
-                            <th>{t("rd.colState")}</th>
-                            <th>{t("rd.colSource")}</th>
-                            <th>{t("rd.colAction")}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {relationSection.items.map((item: Relation, index) => (
-                            <tr key={(item.uid ?? "sem-uid") + "-" + index}>
-                              <td>{item.kind}</td>
-                              <td>
-                                {item.name}
-                                {item.controller ? ` (${t("rd.controller")})` : ""}
-                              </td>
-                              <td>{item.namespace ?? t("rd.cluster")}</td>
-                              <td>{t(RELATION_STATES[item.state])}</td>
-                              <td>{tb(item.via)}</td>
-                              <td>
-                                {item.reference && onOpenRelation && (
-                                  <button
-                                    type="button"
-                                    className="btn btn--small btn--link"
-                                    aria-label={t("rd.openRelation", {
-                                      kind: item.kind,
-                                      name: item.name,
-                                    })}
-                                    onClick={() => onOpenRelation(item.reference!)}
-                                  >
-                                    {t("rd.open")}
-                                  </button>
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    )}
-                  </div>
-                ))}
-              </section>
-            )}
-            {detailShown && (
-              <section className="rd-card rd-card--wide">
-                <p className="muted">{t("rd.queriedAt", { time: time(loadedAt!) })}</p>
-                <h2>{t("rd.conditions")}</h2>
-                {snapshot.conditions.length === 0 ? (
-                  <p>{t("rd.noConditions")}</p>
-                ) : (
-                  <table aria-label={t("rd.conditionsLabel")}>
-                    <thead>
-                      <tr>
-                        <th>{t("rd.colType")}</th>
-                        <th>{t("rd.sStatus")}</th>
-                        <th>{t("rd.colReason")}</th>
-                        <th>{t("rd.colMessage")}</th>
-                        <th>{t("rd.colTransition")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {snapshot.conditions.map((condition, index) => (
-                        <tr key={index}>
-                          {[
-                            condition.type,
-                            condition.status,
-                            condition.reason,
-                            condition.message,
-                            condition.lastTransitionTime,
-                          ].map((v, i) => (
-                            <td key={i}>{text(v)}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </section>
-            )}
-            {detailShown && (
-              <section className="rd-card rd-card--wide">
-                <h2>{t("rd.metadata")}</h2>
-                <pre aria-label={t("rd.metadataLabel")}>
-                  {JSON.stringify(snapshot.metadata, null, 2)}
-                </pre>
-              </section>
-            )}
-          </div>
-          {problemsOffered && (
-            <ProblemsPanel
-              problems={problems}
-              loading={problemsLoading}
-              error={said(problemsError)}
-              onLoad={() => void loadProblems()}
-            />
-          )}
-          {metricsOffered && (
-            <MetricsPanel
-              node={ref.resource === "nodes"}
-              metrics={metrics}
-              loading={metricsLoading}
-              error={said(metricsError)}
-              onLoad={() => void loadMetrics()}
-            />
-          )}
-        </div>
-
-        {logsOffered && (
-          <div className="rd-view" id={viewId("logs")} hidden={shownView !== "logs"}>
-            <LogPanel
-              reference={ref}
-              contextLabel={contextLabel}
-              discovered={sources}
-              loading={sourcesLoading}
-              error={said(sourcesError)}
-              onLoadSources={() => void loadSources()}
-            />
-          </div>
-        )}
-
-        <div className="rd-view" id={viewId("yaml")} hidden={shownView !== "yaml"}>
-          {applied && (
-            <p role="status">
-              {t(
-                applied.patch
-                  ? applied.version
-                    ? "rd.patchedVersion"
-                    : "rd.patched"
-                  : applied.version
-                    ? "rd.appliedVersion"
-                    : "rd.applied",
-                {
-                  time: time(applied.at),
-                  version: applied.version ?? "",
-                },
-              )}
+              <button type="button" className="btn" onClick={onClose}>
+                {t("rd.close")} <kbd>Esc</kbd>
+              </button>
+            </div>
+          </header>
+          {tab.restored && snapshot === null && (
+            <p role="status" className="muted">
+              {t("rd.restored")}
             </p>
           )}
-          {!detailShown && needDetails}
-          {detailShown && (
-            <>
-              <h2>YAML</h2>
-              {helm && <p>{t("rd.helmReadOnly")}</p>}
-              {editing ? (
-                <ResourceEditor
-                  reference={ref}
-                  original={snapshot.yaml}
-                  secret={secret}
-                  contextLabel={contextLabel}
-                  onClose={() => setEditing(false)}
-                  onApplied={(outcome) => {
-                    setEditing(false);
-                    setApplied({
-                      patch: false,
-                      at: Date.now(),
-                      version: outcome.resourceVersion || null,
-                    });
-                    void load();
-                  }}
-                  onReload={() => {
-                    setEditing(false);
-                    void load();
-                  }}
-                />
-              ) : patching ? (
-                <PatchEditor
-                  reference={ref}
-                  original={snapshot.yaml}
-                  secret={secret}
-                  contextLabel={contextLabel}
-                  onClose={() => setPatching(false)}
-                  onApplied={(outcome) => {
-                    setPatching(false);
-                    setApplied({
-                      patch: true,
-                      at: Date.now(),
-                      version: outcome.resourceVersion || null,
-                    });
-                    void load();
-                  }}
-                  onReload={() => {
-                    setPatching(false);
-                    void load();
-                  }}
-                />
-              ) : (
-                <>
-                  {!helm && (
-                    <div className="editor__actions">
-                      {gone && <WriteBlockNote block={block} id={`${tab.id}-gone-yaml`} />}
-                      <WriteButton
-                        type="button"
-                        className="btn"
-                        block={block}
-                        noteId={`${tab.id}-gone-yaml`}
-                        onClick={() => setEditing(true)}
-                      >
-                        {t("rd.editYaml")}
-                      </WriteButton>
-                      <WriteButton
-                        type="button"
-                        className="btn"
-                        block={block}
-                        noteId={`${tab.id}-gone-yaml`}
-                        onClick={() => setPatching(true)}
-                      >
-                        {t("rd.patch")}
-                      </WriteButton>
-                    </div>
-                  )}
-                  <pre aria-label={t("rd.yamlLabel")}>{snapshot.yaml}</pre>
-                </>
-              )}
-            </>
+          <p className="muted rd-captured">
+            {tab.restored ? t("rd.preserves") : t("rd.capturedAt", { time: time(tab.capturedAt) })}
+            {watchEnabled ? t("rd.liveSuffix") : "."}
+          </p>
+          {gone && (
+            <p
+              role="alert"
+              className="live-status live-status--stale rd-gone"
+              data-object-gone={gone.state}
+            >
+              {t(GONE_TEXT[gone.state][gone.how], { uid: ref.uid, time: time(gone.at) })}
+            </p>
           )}
-        </div>
+          <GitOpsNotice />
+          {loading && <p role="status">{t("rd.querying")}</p>}
+          {error && <p role="alert">{say(error)}</p>}
+          {secret && snapshot && (
+            <div className="rd-secret">
+              <p role="status">{t("rd.secretLoaded")}</p>
+              {!revealed && (
+                <button type="button" className="btn" onClick={() => setRevealed(true)}>
+                  {t("rd.reveal")}
+                </button>
+              )}
+              <button type="button" className="btn" onClick={conceal}>
+                {t("rd.conceal")}
+              </button>
+            </div>
+          )}
+          <nav className="rd-tabs" aria-label={t("rd.tabsLabel")}>
+            {views.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                aria-current={entry.id === shownView ? "true" : undefined}
+                aria-controls={viewId(entry.id)}
+                className="rd-tabs__tab"
+                onClick={() => setView(entry.id)}
+              >
+                {entry.label}
+                {entry.count !== undefined && (
+                  <span
+                    className="rd-tabs__count"
+                    aria-label={t("rd.tabCount", { count: entry.count })}
+                  >
+                    {entry.count}
+                  </span>
+                )}
+              </button>
+            ))}
+          </nav>
 
-        {!helm && (
-          <div className="rd-view" id={viewId("events")} hidden={shownView !== "events"}>
-            {!detailShown && needDetails}
-            {detailShown && (
-              <>
-                <h2>{t("rd.events")}</h2>
-                {snapshot.eventsError && (
-                  <p role="alert">
-                    {t("rd.eventsUnavailable", { error: tb(snapshot.eventsError) })}
+          <div className="rd-view" id={viewId("overview")} hidden={shownView !== "overview"}>
+            <div className="rd-cards">
+              <section className="rd-card rd-card--wide" aria-label={t("rd.cardSummary")}>
+                <h2>{t("rd.cardSummary")}</h2>
+                <dl>
+                  <dt>{t("rd.context")}</dt>
+                  <dd>{contextLabel}</dd>
+                  <dt>ConnectionId</dt>
+                  <dd>{ref.connectionId}</dd>
+                  <dt>{t("rd.namespace")}</dt>
+                  <dd>{ref.namespace ?? t("rd.clusterScope")}</dd>
+                  <dt>{t("rd.gvr")}</dt>
+                  <dd>
+                    {ref.group || "core"} / {ref.version} / {ref.resource}
+                  </dd>
+                  <dt>{t("rd.name")}</dt>
+                  <dd>{ref.name}</dd>
+                  <dt>UID</dt>
+                  <dd>{ref.uid}</dd>
+                  {liveStatus && (
+                    <>
+                      <dt>{t("rd.live")}</dt>
+                      <dd>
+                        {tb(WATCH_LABELS[liveStatus.phase])}
+                        {liveStatus.message ? " · " + tb(liveStatus.message) : ""}
+                      </dd>
+                    </>
+                  )}
+                  <dt>{t(stateLabel(ref.resource, custom))}</dt>
+                  <dd>
+                    {["statefulsets", "replicasets", "daemonsets"].includes(ref.resource)
+                      ? tb((liveRow ?? tab.row).ready ?? "—")
+                      : tb((liveRow ?? tab.row).status ?? "—")}
+                  </dd>
+                  <dt>{t(detailLabel(ref.resource, custom))}</dt>
+                  <dd>{tb((liveRow ?? tab.row).detail ?? "—")}</dd>
+                </dl>
+                {secret && <p>{t("rd.helpSecret")}</p>}
+                {custom && (
+                  <p>
+                    {t("rd.helpCustom", {
+                      kind: `${ref.resource}.${ref.group}`,
+                      version: ref.version,
+                      scope:
+                        ref.namespace === null ? t("rd.scopeCluster") : t("rd.scopeNamespaced"),
+                    })}
                   </p>
                 )}
-                {snapshot.eventsPartial && <p role="alert">{t("rd.eventsPartial")}</p>}
-                {!snapshot.eventsError &&
-                  (snapshot.events.length === 0 ? (
-                    <p>{t("rd.noEvents")}</p>
+                {HELP[ref.resource] && <p>{t(HELP[ref.resource])}</p>}
+              </section>
+              {detailShown && (
+                <section className="rd-card" aria-label={t("rd.cardLabels")}>
+                  <h2>{t("rd.cardLabels")}</h2>
+                  {labels.length === 0 ? (
+                    <p className="muted">{t("rd.noLabels")}</p>
                   ) : (
-                    <table aria-label={t("rd.eventsLabel")}>
+                    <ul className="rd-labels">
+                      {labels.map(([key, value]) => (
+                        <li key={key}>
+                          <span className="rd-labels__key">{key}</span>
+                          <span className="rd-labels__value">{text(value)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              )}
+              {helm && detailShown && (
+                <section className="rd-card rd-card--wide" aria-label={t("rd.revisionsLabel")}>
+                  <h2>{t("rd.revisions")}</h2>
+                  {snapshot.revisionsError && (
+                    <p role="alert">
+                      {t("rd.revisionsError", { error: tb(snapshot.revisionsError) })}
+                    </p>
+                  )}
+                  {snapshot.revisionsPartial && <p role="alert">{t("rd.revisionsPartial")}</p>}
+                  {!snapshot.revisionsError && (snapshot.revisions ?? []).length === 0 && (
+                    <p>{t("rd.revisionsNone")}</p>
+                  )}
+                  {(snapshot.revisions ?? []).length > 0 && (
+                    <table aria-label={t("rd.revisionsLabel")}>
                       <thead>
                         <tr>
-                          <th>{t("rd.colType")}</th>
-                          <th>{t("rd.colReason")}</th>
-                          <th>{t("rd.colMessage")}</th>
-                          <th>{t("rd.colCount")}</th>
-                          <th>{t("rd.colLast")}</th>
+                          <th>{t("rd.colRevision")}</th>
+                          <th>{t("rd.sStatus")}</th>
+                          <th>{t("rd.colUpdated")}</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {snapshot.events.map((event, index) => (
+                        {(snapshot.revisions ?? []).map((entry, index) => (
+                          <tr key={`${entry.revision ?? "no-revision"}-${index}`}>
+                            <td>
+                              {entry.revision ?? "—"}
+                              {index === 0 ? ` (${t("rd.revisionLatest")})` : ""}
+                            </td>
+                            <td>{entry.status ?? "—"}</td>
+                            <td>{entry.updated ?? "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </section>
+              )}
+              {!secret && !helm && (
+                <section className="rd-card rd-card--wide" aria-label={t("rd.relationsLabel")}>
+                  <h2>{t("rd.relations")}</h2>
+                  <p>{t("rd.relationsHelp")}</p>
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={busy}
+                    onClick={() => void loadRelations()}
+                  >
+                    {relationsLoading ? t("rd.relationsLoading") : t("rd.loadRelations")}
+                  </button>
+                  {relationsLoading && <p role="status">{t("rd.queryingRelations")}</p>}
+                  {relationsError && <p role="alert">{say(relationsError)}</p>}
+                  {relations?.sections.map((relationSection) => (
+                    <div
+                      key={relationSection.id}
+                      role="group"
+                      aria-label={t(RELATION_TITLES[relationSection.id])}
+                    >
+                      <h3>{t(RELATION_TITLES[relationSection.id])}</h3>
+                      {relationSection.error && (
+                        <p role="alert">
+                          {relationSection.denied ? t("rd.noAccess") : t("rd.unavailableColon")}{" "}
+                          {tb(relationSection.error)}
+                        </p>
+                      )}
+                      {relationSection.note && <p>{tb(relationSection.note)}</p>}
+                      {relationSection.truncated && <p role="alert">{t("rd.partial")}</p>}
+                      {!relationSection.error &&
+                        relationSection.items.length === 0 &&
+                        !relationSection.note && <p>{t("rd.noneDeclared")}</p>}
+                      {relationSection.items.length > 0 && (
+                        <table
+                          aria-label={t("rd.relationsOf", {
+                            title: t(RELATION_TITLES[relationSection.id]),
+                          })}
+                        >
+                          <thead>
+                            <tr>
+                              <th>{t("rd.colType")}</th>
+                              <th>{t("rd.name")}</th>
+                              <th>{t("rd.namespace")}</th>
+                              <th>{t("rd.colState")}</th>
+                              <th>{t("rd.colSource")}</th>
+                              <th>{t("rd.colAction")}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {relationSection.items.map((item: Relation, index) => (
+                              <tr key={(item.uid ?? "sem-uid") + "-" + index}>
+                                <td>{item.kind}</td>
+                                <td>
+                                  {item.name}
+                                  {item.controller ? ` (${t("rd.controller")})` : ""}
+                                </td>
+                                <td>{item.namespace ?? t("rd.cluster")}</td>
+                                <td>{t(RELATION_STATES[item.state])}</td>
+                                <td>{tb(item.via)}</td>
+                                <td>
+                                  {item.reference && onOpenRelation && (
+                                    <button
+                                      type="button"
+                                      className="btn btn--small btn--link"
+                                      aria-label={t("rd.openRelation", {
+                                        kind: item.kind,
+                                        name: item.name,
+                                      })}
+                                      onClick={() => onOpenRelation(item.reference!)}
+                                    >
+                                      {t("rd.open")}
+                                    </button>
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                    </div>
+                  ))}
+                </section>
+              )}
+              {detailShown && (
+                <section className="rd-card rd-card--wide">
+                  <p className="muted">{t("rd.queriedAt", { time: time(loadedAt!) })}</p>
+                  <h2>{t("rd.conditions")}</h2>
+                  {snapshot.conditions.length === 0 ? (
+                    <p>{t("rd.noConditions")}</p>
+                  ) : (
+                    <table aria-label={t("rd.conditionsLabel")}>
+                      <thead>
+                        <tr>
+                          <th>{t("rd.colType")}</th>
+                          <th>{t("rd.sStatus")}</th>
+                          <th>{t("rd.colReason")}</th>
+                          <th>{t("rd.colMessage")}</th>
+                          <th>{t("rd.colTransition")}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {snapshot.conditions.map((condition, index) => (
                           <tr key={index}>
                             {[
-                              event.type,
-                              event.reason,
-                              event.message,
-                              event.count,
-                              event.lastTimestamp ?? event.eventTime,
+                              condition.type,
+                              condition.status,
+                              condition.reason,
+                              condition.message,
+                              condition.lastTransitionTime,
                             ].map((v, i) => (
                               <td key={i}>{text(v)}</td>
                             ))}
@@ -995,38 +829,226 @@ export function ResourceDetail({
                         ))}
                       </tbody>
                     </table>
-                  ))}
+                  )}
+                </section>
+              )}
+              {detailShown && (
+                <section className="rd-card rd-card--wide">
+                  <h2>{t("rd.metadata")}</h2>
+                  <pre aria-label={t("rd.metadataLabel")}>
+                    {JSON.stringify(snapshot.metadata, null, 2)}
+                  </pre>
+                </section>
+              )}
+            </div>
+            {problemsOffered && (
+              <ProblemsPanel
+                problems={problems}
+                loading={problemsLoading}
+                error={said(problemsError)}
+                onLoad={() => void loadProblems()}
+              />
+            )}
+            {metricsOffered && (
+              <MetricsPanel
+                node={ref.resource === "nodes"}
+                metrics={metrics}
+                loading={metricsLoading}
+                error={said(metricsError)}
+                onLoad={() => void loadMetrics()}
+              />
+            )}
+          </div>
+
+          {logsOffered && (
+            <div className="rd-view" id={viewId("logs")} hidden={shownView !== "logs"}>
+              <LogPanel
+                reference={ref}
+                contextLabel={contextLabel}
+                discovered={sources}
+                loading={sourcesLoading}
+                error={said(sourcesError)}
+                onLoadSources={() => void loadSources()}
+              />
+            </div>
+          )}
+
+          <div className="rd-view" id={viewId("yaml")} hidden={shownView !== "yaml"}>
+            {applied && (
+              <p role="status">
+                {t(
+                  applied.patch
+                    ? applied.version
+                      ? "rd.patchedVersion"
+                      : "rd.patched"
+                    : applied.version
+                      ? "rd.appliedVersion"
+                      : "rd.applied",
+                  {
+                    time: time(applied.at),
+                    version: applied.version ?? "",
+                  },
+                )}
+              </p>
+            )}
+            {!detailShown && needDetails}
+            {detailShown && (
+              <>
+                <h2>YAML</h2>
+                {helm && <p>{t("rd.helmReadOnly")}</p>}
+                {editing ? (
+                  <ResourceEditor
+                    reference={ref}
+                    original={snapshot.yaml}
+                    secret={secret}
+                    contextLabel={contextLabel}
+                    onClose={() => setEditing(false)}
+                    onApplied={(outcome) => {
+                      setEditing(false);
+                      setApplied({
+                        patch: false,
+                        at: Date.now(),
+                        version: outcome.resourceVersion || null,
+                      });
+                      void load();
+                    }}
+                    onReload={() => {
+                      setEditing(false);
+                      void load();
+                    }}
+                  />
+                ) : patching ? (
+                  <PatchEditor
+                    reference={ref}
+                    original={snapshot.yaml}
+                    secret={secret}
+                    contextLabel={contextLabel}
+                    onClose={() => setPatching(false)}
+                    onApplied={(outcome) => {
+                      setPatching(false);
+                      setApplied({
+                        patch: true,
+                        at: Date.now(),
+                        version: outcome.resourceVersion || null,
+                      });
+                      void load();
+                    }}
+                    onReload={() => {
+                      setPatching(false);
+                      void load();
+                    }}
+                  />
+                ) : (
+                  <>
+                    {!helm && (
+                      <div className="editor__actions">
+                        {gone && <WriteBlockNote block={block} id={`${tab.id}-gone-yaml`} />}
+                        <WriteButton
+                          type="button"
+                          className="btn"
+                          block={block}
+                          noteId={`${tab.id}-gone-yaml`}
+                          onClick={() => setEditing(true)}
+                        >
+                          {t("rd.editYaml")}
+                        </WriteButton>
+                        <WriteButton
+                          type="button"
+                          className="btn"
+                          block={block}
+                          noteId={`${tab.id}-gone-yaml`}
+                          onClick={() => setPatching(true)}
+                        >
+                          {t("rd.patch")}
+                        </WriteButton>
+                      </div>
+                    )}
+                    <pre aria-label={t("rd.yamlLabel")}>{snapshot.yaml}</pre>
+                  </>
+                )}
               </>
             )}
           </div>
-        )}
 
-        {!helm && (
-          <div className="rd-view" id={viewId("actions")} hidden={shownView !== "actions"}>
-            {!secret && (
-              <WorkloadPanel
+          {!helm && (
+            <div className="rd-view" id={viewId("events")} hidden={shownView !== "events"}>
+              {!detailShown && needDetails}
+              {detailShown && (
+                <>
+                  <h2>{t("rd.events")}</h2>
+                  {snapshot.eventsError && (
+                    <p role="alert">
+                      {t("rd.eventsUnavailable", { error: tb(snapshot.eventsError) })}
+                    </p>
+                  )}
+                  {snapshot.eventsPartial && <p role="alert">{t("rd.eventsPartial")}</p>}
+                  {!snapshot.eventsError &&
+                    (snapshot.events.length === 0 ? (
+                      <p>{t("rd.noEvents")}</p>
+                    ) : (
+                      <table aria-label={t("rd.eventsLabel")}>
+                        <thead>
+                          <tr>
+                            <th>{t("rd.colType")}</th>
+                            <th>{t("rd.colReason")}</th>
+                            <th>{t("rd.colMessage")}</th>
+                            <th>{t("rd.colCount")}</th>
+                            <th>{t("rd.colLast")}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {snapshot.events.map((event, index) => (
+                            <tr key={index}>
+                              {[
+                                event.type,
+                                event.reason,
+                                event.message,
+                                event.count,
+                                event.lastTimestamp ?? event.eventTime,
+                              ].map((v, i) => (
+                                <td key={i}>{text(v)}</td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    ))}
+                </>
+              )}
+            </div>
+          )}
+
+          {!helm && (
+            <div className="rd-view" id={viewId("actions")} hidden={shownView !== "actions"}>
+              {!secret && (
+                <WorkloadPanel
+                  reference={ref}
+                  contextLabel={contextLabel}
+                  onReload={() => void load()}
+                />
+              )}
+              {snapshot?.containers && snapshot.containers.length > 0 && (
+                <ContainerTerminal
+                  reference={ref}
+                  containers={snapshot.containers}
+                  contextLabel={contextLabel}
+                />
+              )}
+              {!secret && controllerReference(ref) && (
+                <TargetTerminal reference={ref} contextLabel={contextLabel} />
+              )}
+              {snapshot && !secret && forwardableReference(ref) !== null && (
+                <PortForwardPanel reference={ref} contextLabel={contextLabel} />
+              )}
+              <DeletePanel
                 reference={ref}
                 contextLabel={contextLabel}
                 onReload={() => void load()}
               />
-            )}
-            {snapshot?.containers && snapshot.containers.length > 0 && (
-              <ContainerTerminal
-                reference={ref}
-                containers={snapshot.containers}
-                contextLabel={contextLabel}
-              />
-            )}
-            {!secret && controllerReference(ref) && (
-              <TargetTerminal reference={ref} contextLabel={contextLabel} />
-            )}
-            {snapshot && !secret && forwardableReference(ref) !== null && (
-              <PortForwardPanel reference={ref} contextLabel={contextLabel} />
-            )}
-            <DeletePanel reference={ref} contextLabel={contextLabel} onReload={() => void load()} />
-          </div>
-        )}
-      </section>
+            </div>
+          )}
+        </section>
+      </GitOpsProvider>
     </ObjectGoneProvider>
   );
 }

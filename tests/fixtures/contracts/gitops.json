@@ -1,0 +1,20 @@
+[
+  {
+    "tool": "argocd",
+    "owner": { "name": "loja", "namespace": null },
+    "evidence": "annotation",
+    "reconcileDisabled": false
+  },
+  {
+    "tool": "fluxKustomization",
+    "owner": { "name": "apps", "namespace": "flux-system" },
+    "evidence": "label",
+    "reconcileDisabled": true
+  },
+  {
+    "tool": "fluxHelmRelease",
+    "owner": { "name": "base", "namespace": "plataforma" },
+    "evidence": "label",
+    "reconcileDisabled": false
+  }
+]

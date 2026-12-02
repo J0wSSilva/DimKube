@@ -38,6 +38,19 @@ JSON, validate it on the server and confirm.
 
 ![Applied patch](../../images/tutorial/en/50-patch-aplicado.png)
 
+## Objects managed by Argo CD or Flux
+
+When an object carries the mark of an Argo CD Application, or of a Flux Kustomization or HelmRelease, its detail shows a
+warning with the name of the owner. The same warning appears before you apply, send a patch, scale, restart, roll back
+or delete; in a batch delete, the confirmation says how many items are marked.
+
+**Observed** is what the object says. **Hypothesis** is what may happen: a manual change may be reverted or may drift
+from Git. The warning blocks nothing; to prevent writes, use context protection.
+
+No warning does not prove that nobody manages the object: Argo CD installations that mark objects by label only are not
+detected, and Pods and other objects created by controllers do not inherit the warning. In a tab that was restored or
+opened from a relation, load the details to check. The `kubectl` console and the terminals show no warning.
+
 ---
 
 [← Tutorial index](README.md)

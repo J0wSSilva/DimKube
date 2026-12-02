@@ -8,6 +8,7 @@ import type {
   RolloutStatus,
   WorkloadPlan,
 } from "../types";
+import { GitOpsNotice } from "./GitOpsNotice";
 import { OutcomeBox } from "./OutcomeBox";
 import { RevisionHistory } from "./RevisionHistory";
 import { rich, useI18n, type Said } from "../lib/i18n-context";
@@ -389,6 +390,7 @@ export function WorkloadPanel({
                   <code>{reference.uid}</code>
                 </dd>
               </dl>
+              <GitOpsNotice beforeWrite />
               {confirm === "scale" && (interference || outcome?.state === "hpa") && (
                 <label className="editor__check">
                   <input

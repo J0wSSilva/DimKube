@@ -13,6 +13,7 @@ fn row(uid: &str, name: &str, status: &str) -> ResourceRow {
         restarts: None,
         age_seconds: Some(1),
         labels: Default::default(),
+        managed_by: Default::default(),
     }
 }
 

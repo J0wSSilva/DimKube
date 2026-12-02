@@ -7,6 +7,7 @@ mod delete_batch;
 mod dependencies;
 mod deployment_rollback;
 mod diagnostics;
+mod gitops;
 mod helm;
 mod kubectl;
 mod kubectl_run;

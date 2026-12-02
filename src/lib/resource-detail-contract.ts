@@ -1,4 +1,5 @@
 import type { ResourceDetailSnapshot, ResourceRef } from "../types";
+import { optionalMarks } from "./gitops-contract.ts";
 import { catalogKind } from "./resource-contract.ts";
 import { resourceRefKey } from "./resources.ts";
 
@@ -84,6 +85,7 @@ export function parseResourceDetail(value: unknown, target: ResourceRef): Resour
     value.metadata.uid !== target.uid ||
     value.metadata.name !== target.name ||
     (value.metadata.namespace ?? null) !== target.namespace ||
+    !optionalMarks(value.gitops) ||
     !Array.isArray(value.conditions) ||
     !value.conditions.every(object) ||
     !Array.isArray(value.events) ||

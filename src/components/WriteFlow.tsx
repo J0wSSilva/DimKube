@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { ApplyOutcome } from "../types";
+import { GitOpsNotice } from "./GitOpsNotice";
 import { OutcomeBox } from "./OutcomeBox";
 import { useI18n, type Said } from "../lib/i18n-context";
 import { useWriteBlock } from "../lib/write-guard-context";
@@ -152,6 +153,7 @@ export function WriteFlow({
               </Fragment>
             ))}
           </dl>
+          <GitOpsNotice beforeWrite />
           <div className="editor__actions">
             <WriteButton
               block={block}
@@ -172,6 +174,8 @@ export function WriteFlow({
       {outcome && <OutcomeBox outcome={outcome} onReload={onReload} />}
       {conflict && (
         <div className="editor__takeover">
+          {/* Taking over writes at once, without the confirmation above. */}
+          <GitOpsNotice beforeWrite />
           <label className="editor__check">
             <input
               type="checkbox"

@@ -775,6 +775,7 @@ fn row(name: &str) -> resources::ResourceRow {
         restarts: None,
         age_seconds: None,
         labels: Default::default(),
+        managed_by: Default::default(),
     }
 }
 

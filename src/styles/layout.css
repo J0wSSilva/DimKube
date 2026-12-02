@@ -692,6 +692,20 @@
   color: var(--warn);
 }
 
+.gitops-note {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--warn);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.gitops-note p {
+  margin: 0;
+}
+
 .editor__ignored {
   color: var(--text-muted);
 }

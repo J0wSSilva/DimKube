@@ -59,6 +59,8 @@ pub(crate) struct ResourceDetail {
     yaml: String,
     metadata: Value,
     conditions: Vec<Value>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    gitops: Vec<gitops::Mark>,
     events: Vec<Value>,
     events_error: Option<String>,
     events_partial: bool,
@@ -327,7 +329,9 @@ fn snapshot(
     verify(&object, &target, expected)?;
     let yaml = serde_saphyr::to_string(&object)
         .map_err(|_| Failure::message("Não foi possível gerar o YAML do recurso."))?;
+    let gitops = gitops::marks(&object, &target.group, &expected.kind);
     Ok(ResourceDetail {
+        gitops,
         reference: target,
         kind: expected.kind.clone(),
         containers: containers_of(&object),
@@ -399,6 +403,7 @@ async fn read(
                     yaml: release.yaml,
                     metadata: release.metadata,
                     conditions: vec![],
+                    gitops: vec![],
                     events: vec![],
                     events_error: None,
                     events_partial: false,

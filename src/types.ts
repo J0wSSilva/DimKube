@@ -122,6 +122,16 @@ export type ResourceRef = {
 /** A container of a Pod; only its name and role, to choose whose logs to read. */
 export type ContainerInfo = { name: string; kind: "container" | "init" | "ephemeral" };
 
+export type GitOpsTool = "argocd" | "fluxKustomization" | "fluxHelmRelease";
+
+/** A GitOps tool that the object's own metadata names as its manager. */
+export type GitOpsMark = {
+  tool: GitOpsTool;
+  owner: { name: string; namespace: string | null };
+  evidence: "annotation" | "label";
+  reconcileDisabled: boolean;
+};
+
 export type ResourceDetailSnapshot = {
   reference: ResourceRef;
   /** Pods only: the containers the Pod declares. */
@@ -131,6 +141,8 @@ export type ResourceDetailSnapshot = {
   yaml: string;
   metadata: Record<string, unknown>;
   conditions: Record<string, unknown>[];
+  /** Absent when nothing marks the object. */
+  gitops?: GitOpsMark[];
   events: Record<string, unknown>[];
   eventsError: string | null;
   eventsPartial: boolean;
@@ -170,6 +182,8 @@ export type ResourceRow = {
   ageSeconds: number | null;
   /** The object's labels (metadata only, at most 64); absent when it has none. */
   labels?: Record<string, string>;
+  /** Who the object's metadata names as its GitOps manager; absent when nothing marks it. */
+  managedBy?: GitOpsMark[];
 };
 
 /** A custom resource type as named by its CRD: group and plural. The backend picks the version. */

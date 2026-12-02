@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { invokeCommand } from "../lib/ipc";
 import type { ApplyOutcome, ResourceRef, Revision, RolloutHistory } from "../types";
+import { GitOpsNotice } from "./GitOpsNotice";
 import { OutcomeBox } from "./OutcomeBox";
 import { rich, useI18n, type Said } from "../lib/i18n-context";
 import { useWriteBlock } from "../lib/write-guard-context";
@@ -176,6 +177,7 @@ export function RevisionHistory({
                   <code>{reference.uid}</code>
                 </dd>
               </dl>
+              <GitOpsNotice beforeWrite />
               <div className="editor__actions">
                 <WriteButton
                   block={block}

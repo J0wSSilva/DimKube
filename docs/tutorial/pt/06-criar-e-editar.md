@@ -38,6 +38,19 @@ valide no servidor e confirme.
 
 ![Patch aplicado](../../images/tutorial/pt/50-patch-aplicado.png)
 
+## Objetos gerenciados pelo Argo CD ou pelo Flux
+
+Quando o objeto traz a marca de uma Application do Argo CD ou de uma Kustomization ou HelmRelease do Flux, o detalhe
+mostra um aviso com o nome do dono. O mesmo aviso aparece antes de aplicar, enviar um patch, escalar, reiniciar,
+reverter ou excluir; na exclusão em lote, a confirmação diz quantos itens são marcados.
+
+**Observado** é o que o objeto informa. **Hipótese** é o que pode acontecer: uma mudança manual pode ser revertida ou
+divergir do Git. O aviso não bloqueia nada; para impedir escritas, use a proteção de contextos.
+
+A falta do aviso não garante que ninguém gerencia o objeto: instalações do Argo CD que marcam os objetos só por label
+não aparecem, e Pods e outros objetos criados por controladores não herdam o aviso. Em uma aba restaurada ou aberta por
+uma relação, carregue os detalhes para conferir. O console `kubectl` e os terminais não mostram o aviso.
+
 ---
 
 [← Índice dos tutoriais](README.md)

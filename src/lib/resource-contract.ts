@@ -8,6 +8,7 @@ import type {
   ResolvedApi,
   ResourceRow,
 } from "../types";
+import { optionalMarks } from "./gitops-contract.ts";
 import { isClusterScoped } from "./resources.ts";
 
 const APIS: Record<ResourceKind, readonly [string, string, string]> = {
@@ -158,7 +159,8 @@ export function rowMatches(value: unknown, context: string, rule: RowRule): valu
     (rule.exactName && value.name !== rule.exactName) ||
     !nullableNumber(value.restarts) ||
     !nullableNumber(value.ageSeconds) ||
-    !optionalLabels(value.labels)
+    !optionalLabels(value.labels) ||
+    !optionalMarks(value.managedBy)
   )
     return false;
   if (rule.clusterScoped) {
