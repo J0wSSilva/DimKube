@@ -111,12 +111,18 @@ export type FixtureWindow = Window & {
   };
 };
 
-const preferencesBackends = new WeakMap<Page, ReturnType<typeof fakePreferences>>();
-const sessionBackends = new WeakMap<Page, ReturnType<typeof fakeSession>>();
+type Installation = {
+  preferences: ReturnType<typeof fakePreferences>;
+  session: ReturnType<typeof fakeSession>;
+};
+
+/** Every installFixture call on a page, oldest first; a loaded page talks to the one that loaded it. */
+const installations = new WeakMap<Page, Installation[]>();
 
 /** The stand-in for the session store a test installed on this page (it outlives a reload). */
 export function sessionBackend(page: Page) {
-  const backend = sessionBackends.get(page);
+  const list = installations.get(page);
+  const backend = list?.[list.length - 1]?.session;
   if (!backend) throw new Error("installFixture was not called for this page");
   return backend;
 }
@@ -132,33 +138,37 @@ export async function installFixture(
   const backend = fakePreferences(saved);
   // The saved session is also kept on the test side, so a reload finds what the last run left.
   const session = fakeSession(savedSession);
-  const sessionExposed = sessionBackends.has(page);
-  sessionBackends.set(page, session);
-  if (!sessionExposed) {
-    await page.exposeFunction("__sessionRpc", (command: string, args: unknown) => {
-      try {
-        return { view: sessionBackends.get(page)?.handle(command, args) };
-      } catch (error) {
-        return { error: String(error) };
-      }
-    });
-  }
-  // A test may install the fixture again on the same page (a second scenario): the function is
-  // exposed once and keeps answering for the newest backend.
-  const exposed = preferencesBackends.has(page);
-  preferencesBackends.set(page, backend);
-  if (!exposed) {
-    await page.exposeFunction("__preferencesRpc", (command: string, args: unknown) => {
-      try {
-        return { view: preferencesBackends.get(page)?.handle(command, args) };
-      } catch (error) {
-        return { error: String(error) };
-      }
-    });
+  // A test may install the fixture again on the same page (a second scenario). The functions are
+  // exposed once; each call names the installation that loaded the calling page, so what the old
+  // page still writes while it unloads (the session saved on pagehide) stays in the old scenario.
+  const list = installations.get(page);
+  const install = list?.length ?? 0;
+  if (list) list.push({ preferences: backend, session });
+  else {
+    installations.set(page, [{ preferences: backend, session }]);
+    const answer =
+      (pick: (installation: Installation) => { handle: (c: string, a: unknown) => unknown }) =>
+      (from: number, command: string, args: unknown) => {
+        const installation = installations.get(page)?.[from];
+        if (!installation) return { error: `installFixture ${from} was not called for this page` };
+        try {
+          return { view: pick(installation).handle(command, args) };
+        } catch (error) {
+          return { error: String(error) };
+        }
+      };
+    await page.exposeFunction(
+      "__sessionRpc",
+      answer((installation) => installation.session),
+    );
+    await page.exposeFunction(
+      "__preferencesRpc",
+      answer((installation) => installation.preferences),
+    );
   }
   // Only this test harness supplies IPC doubles. Production has no mock fallback.
   await page.addInitScript(
-    ({ scenario }) => {
+    ({ scenario, install }) => {
       const root = window as unknown as FixtureWindow;
       Object.assign(window, { __watchQueue: {}, __watchWake: {}, __watchStarts: [] });
       root.__fixtureCalls = [];
@@ -383,11 +393,12 @@ export async function installFixture(
             const answer = await (
               window as unknown as {
                 __sessionRpc: (
+                  from: number,
                   command: string,
                   args: unknown,
                 ) => Promise<{ view?: unknown; error?: string }>;
               }
-            ).__sessionRpc(command, args);
+            ).__sessionRpc(install, command, args);
             if (answer.error !== undefined) throw answer.error;
             return answer.view;
           }
@@ -399,11 +410,12 @@ export async function installFixture(
             const answer = await (
               window as unknown as {
                 __preferencesRpc: (
+                  from: number,
                   command: string,
                   args: unknown,
                 ) => Promise<{ view?: unknown; error?: string }>;
               }
-            ).__preferencesRpc(command, args);
+            ).__preferencesRpc(install, command, args);
             if (answer.error !== undefined) throw answer.error;
             return answer.view;
           }
@@ -1136,11 +1148,12 @@ export async function installFixture(
             const answer = await (
               window as unknown as {
                 __preferencesRpc: (
+                  from: number,
                   command: string,
                   args: unknown,
                 ) => Promise<{ view?: { preferences: { forwards: Record<string, unknown>[] } } }>;
               }
-            ).__preferencesRpc("preferences_get", undefined);
+            ).__preferencesRpc(install, "preferences_get", undefined);
             const item = answer.view?.preferences.forwards.find((entry) => entry.id === asked);
             if (!item) throw "Port-forward salvo desconhecido ou já removido.";
             const win = window as unknown as {
@@ -2821,7 +2834,7 @@ metadata:
         },
       };
     },
-    { scenario },
+    { scenario, install },
   );
   return backend;
 }

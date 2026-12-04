@@ -353,3 +353,34 @@ test("opening Preferences changes nothing in the session and closing them gives 
   expect(sessionBackend(page).saves.length).toBe(writes);
   expect(sessionBackend(page).view.session.tools).toEqual([]);
 });
+
+test("a save the old page sends after a second scenario is installed stays in the first one", async ({
+  page,
+}) => {
+  await installFixture(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Confiar e conectar" }).click();
+  await page.locator("tr.resource-table__row").first().press("Enter");
+  await expect(page.getByRole("heading", { name: "pod-from-a" })).toBeVisible();
+  const first = sessionBackend(page);
+
+  // A test that runs several scenarios on one page installs the next one while the old page may
+  // still write (its debounced save, or the one on pagehide). Make that write come after the
+  // install, every time: it must land in the scenario that loaded the page, not in the new one.
+  await installFixture(page);
+  const second = sessionBackend(page);
+  expect(second).not.toBe(first);
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide")));
+  await expect
+    .poll(() => first.saves.some((save) => save.tabs.length > 0), {
+      message: "the old page saved its detail tab in the scenario that loaded it",
+    })
+    .toBe(true);
+  expect(second.calls).toEqual([]);
+
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Confiar e conectar" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "pod-from-a" })).toHaveCount(0);
+  expect(second.saves.filter((save) => save.tabs.length > 0)).toEqual([]);
+  expect(second.view.session.tabs).toEqual([]);
+});
