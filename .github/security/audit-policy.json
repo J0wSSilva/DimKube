@@ -1,22 +1,6 @@
 {
   "rustWarnings": [
     {
-      "id": "RUSTSEC-2024-0370",
-      "kind": "unmaintained",
-      "package": "proc-macro-error",
-      "version": "1.0.4",
-      "expires": "2026-12-18",
-      "reason": "Build-time GTK3 macros, Linux only, via Tauri (locked at 2.12.5; 2.12.7, the newest 2.x on 2026-11-25, still uses GTK3); no maintained compatible replacement in the current dependency graph. Reviewed on 2026-11-25; recheck upstream before expiry."
-    },
-    {
-      "id": "RUSTSEC-2024-0429",
-      "kind": "unsound",
-      "package": "glib",
-      "version": "0.18.5",
-      "expires": "2026-12-18",
-      "reason": "Linux GTK3 transitive binding via Tauri/webkit2gtk. VariantStrIter has undefined behavior; corrected in glib >=0.20, incompatible with GTK3 0.18. No direct application use; transitive reachability is not proven absent. Tauri 2.12.7, the newest 2.x on 2026-11-25, still depends on gtk 0.18. Reviewed on 2026-11-25; recheck upstream before expiry. Do not suppress vulnerabilities."
-    },
-    {
       "id": "RUSTSEC-2026-0543",
       "kind": "unmaintained",
       "package": "chrono",

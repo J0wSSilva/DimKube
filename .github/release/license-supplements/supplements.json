@@ -26,7 +26,7 @@
     {
       "file": "mpl-2.0.txt",
       "license": "MPL-2.0",
-      "crates": { "selectors": "0.38.0" },
+      "crates": { "selectors": "0.41.0" },
       "source": "https://www.mozilla.org/MPL/2.0/ (canonical text, byte-identical to the LICENSE shipped by the cssparser crate). servo/stylo ships no licence file for selectors; its copyright notices are in the MPL headers of the source files, which are available at https://github.com/servo/stylo."
     }
   ]
