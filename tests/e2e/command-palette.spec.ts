@@ -321,6 +321,9 @@ test("the keyboard help lists the combinations, the sequences and the palette ke
   await page.keyboard.type("ajuda");
   await page.keyboard.press("Enter");
   await expect(help(page)).toBeVisible();
+  // The palette opens it from an effect, so the dialog is in the page a moment before it holds the
+  // focus and listens for Esc (the same effect does both); Esc pressed in between is lost.
+  await expect(help(page)).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(help(page)).toBeHidden();
 });

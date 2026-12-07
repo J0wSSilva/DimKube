@@ -235,11 +235,37 @@ test("a namespace menu over thousands of names stays a window and keeps the keyb
   const namespaceMenu = page
     .locator("section.menu")
     .filter({ has: page.getByRole("heading", { name: "Namespace", exact: true }) });
-  const started = Date.now();
+  // The time is read in the page, from the click to the frame that shows the first name: timed from
+  // here it would also count the round trips of the test driver and the intervals at which it
+  // looks again (100, 250, 500 ms), which on a slow runner alone are most of the budget.
+  await page.evaluate(() => {
+    const w = window as unknown as { __menuOpenMs: Promise<number> };
+    w.__menuOpenMs = new Promise<number>((resolve) => {
+      document.addEventListener(
+        "click",
+        () => {
+          const begun = performance.now();
+          const look = () => {
+            if (document.querySelector(".menu__list button[data-index]")) {
+              requestAnimationFrame(() => resolve(performance.now() - begun));
+            } else {
+              requestAnimationFrame(look);
+            }
+          };
+          look();
+        },
+        { capture: true, once: true },
+      );
+    });
+  });
   await namespaceMenu.getByRole("button").first().click();
   const items = namespaceMenu.locator(".menu__list button[data-index]");
   await expect(items.first()).toBeVisible();
-  const openMs = Date.now() - started;
+  const openMs = Math.round(
+    await page.evaluate(
+      () => (window as unknown as { __menuOpenMs: Promise<number> }).__menuOpenMs,
+    ),
+  );
   const group = namespaceMenu.getByRole("group");
   await expect(group).toHaveAttribute("aria-label", new RegExp(String(NAMESPACES)));
   const inDom = await items.count();
