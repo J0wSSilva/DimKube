@@ -735,6 +735,9 @@ test("the .deb installs the Apache-2.0 licence and the third-party notices under
   assert.equal(licence, readFileSync("LICENSE", "utf8"));
   assert.match(licence, /Apache License\s+Version 2\.0/);
   assert.equal(json("src-tauri/tauri.conf.json").bundle.license, "Apache-2.0");
+  // The Tauri bundler already adds libwebkit2gtk-4.1-0 and libgtk-3-0 to Depends; listing them
+  // again here wrote each of them twice in the 0.1.1 package.
+  assert.equal(json("src-tauri/tauri.linux.conf.json").bundle.linux.deb.depends, undefined);
   // That mapping must not leak into the other platforms' configuration.
   for (const name of ["tauri.conf.json", "tauri.windows.conf.json", "tauri.macos.conf.json"]) {
     assert.equal(json(`src-tauri/${name}`).bundle?.linux, undefined, name);
