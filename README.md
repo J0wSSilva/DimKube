@@ -4,7 +4,7 @@
 
 DimKube is an open source desktop app for working with Kubernetes. It runs on your computer, reads your own kubeconfig and acts with your own permissions. There is no DimKube server, no account to create and no automatic telemetry.
 
-**Status:** pre-release. Version 0.1.0 has unsigned installers on the [Releases page](https://github.com/J0wSSilva/DimKube/releases); there is no update channel. Most of it was tested against simulated servers, not against real clusters. Try it on a disposable cluster first.
+**Status:** pre-release. Version 0.1.1 has unsigned installers on the [Releases page](https://github.com/J0wSSilva/DimKube/releases); there is no update channel. Most of it was tested against simulated servers, not against real clusters. Try it on a disposable cluster first.
 
 ## What it does
 
@@ -74,7 +74,7 @@ Download from the [Releases page](https://github.com/J0wSSilva/DimKube/releases)
 | System            | File                       | Notes                                                                                                                          |
 | ----------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Windows 11 x64    | `_x64-setup.exe` or `.msi` | SmartScreen warns about an unknown publisher: **More info**, then **Run anyway**.                                              |
-| Ubuntu 24.04 x64  | `_amd64.deb`               | Not verified on a real machine; install with `sudo apt install ./DimKube_0.1.0_amd64.deb`                                      |
+| Ubuntu 24.04 x64  | `_amd64.deb`               | Not verified on a real machine; install with `sudo apt install ./DimKube_0.1.1_amd64.deb`                                      |
 | macOS 14+ (arm64) | `_aarch64.dmg`             | Not verified on a real machine; macOS blocks it, so after copying it to Applications run `xattr -cr /Applications/DimKube.app` |
 
 Known on macOS (seen in the automated tests, not verified by hand): in the built-in terminal paste with Command+V, because Ctrl+V does nothing although the in-app help mentions it.

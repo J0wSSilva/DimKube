@@ -33,7 +33,7 @@ DimKube is maintained by one person, so these are goals and not a service level:
 
 ## Supported versions
 
-Only the latest pre-release, 0.1.0, and `main` receive security fixes. Fixes land on `main` and go out in the next version.
+Only the latest pre-release, 0.1.1, and `main` receive security fixes. Fixes land on `main` and go out in the next version.
 
 ## Scope
 
