@@ -1,0 +1,104 @@
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 28px;
+  padding: 0 16px;
+  overflow: hidden;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.statusbar__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.statusbar__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.statusbar__connection[data-state="ok"] {
+  color: var(--accent);
+}
+
+.statusbar__connection[data-state="ok"] .statusbar__dot {
+  background: var(--accent);
+}
+
+.statusbar__connection[data-state="warn"] {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.statusbar__connection[data-state="warn"] .statusbar__dot {
+  background: var(--warn);
+}
+
+.statusbar__warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.statusbar__readonly {
+  margin-left: auto;
+}
+
+/* One chip per selected context; the list scrolls sideways when it does not fit. */
+.statusbar__contexts {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.statusbar__context {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.statusbar__context-name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.statusbar__context-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.statusbar__context[data-state="ok"] .statusbar__dot {
+  background: var(--accent);
+}
+
+.statusbar__context[data-state="waiting"] .statusbar__dot,
+.statusbar__context[data-state="partial"] .statusbar__dot {
+  background: var(--warn);
+}
+
+.statusbar__context[data-attention="true"] .statusbar__context-state {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.statusbar__context-version {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}

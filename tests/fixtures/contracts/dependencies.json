@@ -1,0 +1,17 @@
+{
+  "comment": "The programs outside the app, in the order the backend lists them (dependencies.rs::WANTED) and the screen expects them (src/lib/dependencies.ts::WANTED_DEPENDENCIES). Both are compared with this file.",
+  "wanted": [
+    { "id": "kubectl", "label": "kubectl", "role": "kubectl" },
+    { "id": "helm", "label": "Helm", "role": "helm" },
+    { "id": "aws", "label": "AWS CLI", "role": "cloud-cli" },
+    { "id": "gcloud", "label": "Google Cloud CLI", "role": "cloud-cli" },
+    { "id": "az", "label": "Azure CLI", "role": "cloud-cli" },
+    {
+      "id": "aws-iam-authenticator",
+      "label": "AWS IAM Authenticator",
+      "role": "credential-plugin"
+    },
+    { "id": "gke-gcloud-auth-plugin", "label": "GKE auth plugin", "role": "credential-plugin" },
+    { "id": "kubelogin", "label": "kubelogin (Azure AD)", "role": "credential-plugin" }
+  ]
+}

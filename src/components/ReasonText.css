@@ -1,0 +1,12 @@
+.reason {
+  font-family: var(--font-mono);
+  font-size: var(--fs-code);
+}
+
+.reason--error {
+  color: var(--error);
+}
+
+.reason--warn {
+  color: var(--warn);
+}

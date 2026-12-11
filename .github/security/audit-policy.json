@@ -1,0 +1,14 @@
+{
+  "rustWarnings": [
+    {
+      "id": "RUSTSEC-2026-0543",
+      "kind": "unmaintained",
+      "package": "chrono",
+      "version": "0.4.45",
+      "notCompiled": true,
+      "expires": "2027-01-11",
+      "reason": "Listed in Cargo.lock only as an optional dependency of serde_with (via tauri-utils) whose chrono feature nothing enables: it is not compiled into any target. The gate proves that on every run from the cargo tree of the build graph (all targets; normal, build and dev edges) and fails if the crate ever appears there. Reviewed on 2026-11-18; recheck upstream before expiry. Rechecked on 2026-12-11: RUSTSEC-2026-0543 still lists every chrono version as affected (patched = []), and 0.4.46 does not change that; cargo tree --locked -i chrono --target all still prints nothing, so it is still not compiled. Renewed to 2027-01-11; recheck upstream before expiry."
+    }
+  ],
+  "npmAdvisories": []
+}

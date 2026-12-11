@@ -1,0 +1,101 @@
+.tabbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabbar__tablist {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  gap: 4px;
+}
+
+.tabbar__tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  max-width: 280px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.tabbar__tab[data-active="true"] {
+  border-bottom-color: var(--accent);
+}
+
+.tabbar__tab [role="tab"] {
+  min-width: 0;
+  padding: 6px 4px 6px 12px;
+  overflow: hidden;
+  background: transparent;
+  border: 0;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tabbar__tab[data-active="true"] [role="tab"] {
+  color: var(--accent);
+}
+
+.tabbar__close {
+  padding: 4px 8px;
+  font-size: var(--fs-xs);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* The tab that is open on the side of a split: visible, not selected. */
+.tabbar__tab[data-side="true"] {
+  border-bottom-color: var(--text-muted);
+  border-bottom-style: dashed;
+}
+
+/* The colour of the context: a bar on top and the shape of the colour before the name. */
+.tabbar__color {
+  display: inline-flex;
+  padding-left: 8px;
+}
+
+.tabbar__tab[data-color] {
+  border-top-width: 3px;
+}
+.tabbar__tab[data-color="red"] {
+  border-top-color: var(--conn-red);
+}
+.tabbar__tab[data-color="orange"] {
+  border-top-color: var(--conn-orange);
+}
+.tabbar__tab[data-color="yellow"] {
+  border-top-color: var(--conn-yellow);
+}
+.tabbar__tab[data-color="green"] {
+  border-top-color: var(--conn-green);
+}
+.tabbar__tab[data-color="teal"] {
+  border-top-color: var(--conn-teal);
+}
+.tabbar__tab[data-color="blue"] {
+  border-top-color: var(--conn-blue);
+}
+.tabbar__tab[data-color="purple"] {
+  border-top-color: var(--conn-purple);
+}
+.tabbar__tab[data-color="pink"] {
+  border-top-color: var(--conn-pink);
+}
+
+.tabbar__tab[data-color] [role="tab"] {
+  padding-left: 4px;
+}

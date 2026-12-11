@@ -1,0 +1,33 @@
+{
+  "comment": "Licence texts for runtime crates whose published package ships no licence file (M13-03). Each entry names the exact crate versions it covers, so a version bump falls back to 'declared only' in the notices until someone looks again. The text is the upstream repository's own licence file at the blob below; nothing is paraphrased.",
+  "supplements": [
+    {
+      "file": "alloc-stdlib.txt",
+      "license": "BSD-3-Clause",
+      "crates": { "alloc-stdlib": "0.3.0" },
+      "source": "https://github.com/dropbox/rust-alloc-no-stdlib/blob/0a81fd6928ea3b33c8cd484aa4575d50ffb98012/LICENSE"
+    },
+    {
+      "file": "kube.txt",
+      "license": "Apache-2.0",
+      "crates": { "kube": "5.2.0", "kube-client": "5.2.0", "kube-core": "5.2.0" },
+      "source": "https://github.com/kube-rs/kube/blob/1ee3fa83430941e75615c21474f5ab1a244202cd/LICENSE"
+    },
+    {
+      "file": "webview2-rs.txt",
+      "license": "MIT",
+      "crates": {
+        "webview2-com": "0.39.1",
+        "webview2-com-macros": "0.8.1",
+        "webview2-com-sys": "0.39.1"
+      },
+      "source": "https://github.com/wravery/webview2-rs/blob/edc2caf886175ccaebe86078c9cfe1ae2a187328/LICENSE"
+    },
+    {
+      "file": "mpl-2.0.txt",
+      "license": "MPL-2.0",
+      "crates": { "selectors": "0.41.0" },
+      "source": "https://www.mozilla.org/MPL/2.0/ (canonical text, byte-identical to the LICENSE shipped by the cssparser crate). servo/stylo ships no licence file for selectors; its copyright notices are in the MPL headers of the source files, which are available at https://github.com/servo/stylo."
+    }
+  ]
+}

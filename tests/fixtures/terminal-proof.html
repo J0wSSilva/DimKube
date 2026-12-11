@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prova do emulador de terminal</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #050809;
+        color: #e6edf0;
+        font-family: system-ui, sans-serif;
+      }
+      #host {
+        width: 640px;
+        height: 360px;
+        overflow: hidden;
+        border: 1px solid #28434a;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Emulador de terminal</h1>
+    <p>
+      Reproduz uma sessão real capturada do ConPTY e envia ao programa o que é digitado. Só para
+      testes: nenhuma tela do aplicativo usa esta página.
+    </p>
+    <div id="host"></div>
+    <script type="module" src="./terminal-proof.ts"></script>
+  </body>
+</html>

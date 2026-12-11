@@ -1,0 +1,286 @@
+# Synthetic workload for the disposable kind clusters.
+# Everything is busybox (about 4 MB) with tiny requests, so a cluster of this stays far below the
+# memory the Docker VM has to share. No real data: the Secret value below is a made-up string.
+apiVersion: v1
+kind: Namespace
+metadata: { name: team-a, labels: { team: a } }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: team-b, labels: { team: b } }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: web, namespace: team-a }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: app-config, namespace: team-a }
+data:
+  LOG_LEVEL: info
+  greeting: "olá, DimKube"
+---
+apiVersion: v1
+kind: Secret
+metadata: { name: app-secret, namespace: team-a }
+type: Opaque
+stringData:
+  token: synthetic-not-a-real-token
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: web, namespace: team-a, labels: { app: web } }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: web } }
+  template:
+    metadata: { labels: { app: web } }
+    spec:
+      serviceAccountName: web
+      containers:
+        - name: web
+          image: busybox:1.37
+          command:
+            [
+              "sh",
+              "-c",
+              "mkdir -p /www && echo ok > /www/index.html && exec httpd -f -vv -p 8080 -h /www",
+            ]
+          ports: [{ name: http, containerPort: 8080 }]
+          envFrom: [{ configMapRef: { name: app-config } }]
+          readinessProbe: { httpGet: { path: /, port: http }, periodSeconds: 5 }
+          resources:
+            requests: { cpu: 5m, memory: 8Mi }
+            limits: { cpu: 50m, memory: 32Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: web, namespace: team-a }
+spec:
+  selector: { app: web }
+  ports: [{ name: http, port: 80, targetPort: http }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: web, namespace: team-a }
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: web } }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: web, namespace: team-a }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: web }
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 80 } }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: web-allow, namespace: team-a }
+spec:
+  podSelector: { matchLabels: { app: web } }
+  ingress: [{ ports: [{ port: 8080 }] }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: { name: web, namespace: team-a }
+spec:
+  rules:
+    - host: web.dimkube.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: web, port: { number: 80 } } }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: db, namespace: team-a }
+spec:
+  serviceName: db
+  replicas: 1
+  selector: { matchLabels: { app: db } }
+  template:
+    metadata: { labels: { app: db } }
+    spec:
+      containers:
+        - name: db
+          image: busybox:1.37
+          command: ["sh", "-c", "echo db up; sleep 100000"]
+          volumeMounts: [{ name: data, mountPath: /data }]
+          resources: { requests: { cpu: 5m, memory: 4Mi }, limits: { memory: 16Mi } }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 16Mi } }
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: { name: agent, namespace: team-a }
+spec:
+  selector: { matchLabels: { app: agent } }
+  template:
+    metadata: { labels: { app: agent } }
+    spec:
+      containers:
+        - name: agent
+          image: busybox:1.37
+          command: ["sh", "-c", "while true; do echo agent tick; sleep 30; done"]
+          resources: { requests: { cpu: 1m, memory: 2Mi }, limits: { memory: 8Mi } }
+---
+apiVersion: batch/v1
+kind: Job
+metadata: { name: once, namespace: team-a }
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - { name: once, image: busybox:1.37, command: ["sh", "-c", "echo done"] }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: tick, namespace: team-a }
+spec:
+  schedule: "*/5 * * * *"
+  suspend: true
+  successfulJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - { name: tick, image: busybox:1.37, command: ["sh", "-c", "echo tick"] }
+---
+# Logs with one line per second (log stream, follow, aggregation).
+apiVersion: v1
+kind: Pod
+metadata: { name: logger, namespace: team-a, labels: { app: logger } }
+spec:
+  containers:
+    - name: logger
+      image: busybox:1.37
+      command: ["sh", "-c", 'i=0; while true; do i=$((i+1)); echo "line $i"; sleep 1; done']
+      resources: { requests: { cpu: 1m, memory: 2Mi }, limits: { memory: 8Mi } }
+---
+# Init container still running (exec into an init container) and a Pod stuck in Init.
+apiVersion: v1
+kind: Pod
+metadata: { name: with-init, namespace: team-a, labels: { app: with-init } }
+spec:
+  initContainers:
+    - { name: wait, image: busybox:1.37, command: ["sh", "-c", "sleep 100000"] }
+  containers:
+    - { name: main, image: busybox:1.37, command: ["sh", "-c", "sleep 100000"] }
+---
+# Problems panel: crash loop, image that never pulls, Pod that fits no node.
+apiVersion: v1
+kind: Pod
+metadata: { name: crashy, namespace: team-a, labels: { app: crashy } }
+spec:
+  containers:
+    - { name: crashy, image: busybox:1.37, command: ["sh", "-c", "echo boom >&2; exit 3"] }
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: bad-image, namespace: team-a, labels: { app: bad-image } }
+spec:
+  containers:
+    - { name: bad-image, image: "registry.invalid/dimkube/does-not-exist:1" }
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: too-big, namespace: team-a, labels: { app: too-big } }
+spec:
+  containers:
+    - name: too-big
+      image: busybox:1.37
+      command: ["sleep", "100000"]
+      resources: { requests: { cpu: "64", memory: 512Gi } }
+---
+# A second namespace (namespace filter and cross-namespace listing).
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: web, namespace: team-b, labels: { app: web } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: web } }
+  template:
+    metadata: { labels: { app: web } }
+    spec:
+      containers:
+        - name: web
+          image: busybox:1.37
+          command:
+            [
+              "sh",
+              "-c",
+              "mkdir -p /www && echo b > /www/index.html && exec httpd -f -vv -p 8080 -h /www",
+            ]
+          ports: [{ name: http, containerPort: 8080 }]
+          resources: { requests: { cpu: 5m, memory: 8Mi }, limits: { memory: 32Mi } }
+---
+# RBAC.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: pod-reader, namespace: team-a }
+rules: [{ apiGroups: [""], resources: [pods], verbs: [get, list, watch] }]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: web-reads-pods, namespace: team-a }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: pod-reader }
+subjects: [{ kind: ServiceAccount, name: web, namespace: team-a }]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: { name: dimkube-node-reader }
+rules: [{ apiGroups: [""], resources: [nodes], verbs: [get, list] }]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: { name: dimkube-node-reader }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: dimkube-node-reader }
+subjects: [{ kind: ServiceAccount, name: web, namespace: team-a }]
+---
+# Custom resources: one namespaced and one cluster-scoped CRD, each with instances.
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata: { name: widgets.dimkube.test }
+spec:
+  group: dimkube.test
+  scope: Namespaced
+  names: { plural: widgets, singular: widget, kind: Widget }
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec: { type: object, properties: { size: { type: integer } } }
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata: { name: zones.dimkube.test }
+spec:
+  group: dimkube.test
+  scope: Cluster
+  names: { plural: zones, singular: zone, kind: Zone }
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec: { type: object, properties: { region: { type: string } } }

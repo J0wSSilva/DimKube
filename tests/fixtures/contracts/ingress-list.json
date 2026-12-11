@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "ingresses",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "networking.k8s.io",
+            "version": "v1",
+            "resource": "ingresses",
+            "namespace": "team-a",
+            "name": "db",
+            "uid": "ds-uid"
+          },
+          "uid": "ds-uid",
+          "name": "db",
+          "namespace": "team-a",
+          "status": "nginx",
+          "detail": "Hosts: web.example.test, Todos os hosts; Backend padrão: Service web (porta http); Endereços reportados: 192.0.2.1, lb.example.test",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar ingresses.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "base": {
+    "selected": ["[\"/home/a b/.kube/config\",\"prod\"]"],
+    "namespace": "shop",
+    "kind": "deployments",
+    "custom": null,
+    "tools": ["preferences"],
+    "tabs": [
+      {
+        "connection": "[\"/home/a b/.kube/config\",\"prod\"]",
+        "group": "",
+        "version": "v1",
+        "resource": "pods",
+        "namespace": "shop",
+        "name": "api-0",
+        "uid": "11111111-1111-1111-1111-111111111111"
+      },
+      {
+        "connection": "[\"/home/a b/.kube/config\",\"prod\"]",
+        "group": "rbac.authorization.k8s.io",
+        "version": "v1",
+        "resource": "clusterroles",
+        "namespace": null,
+        "name": "system:controller:deployment-controller",
+        "uid": "22222222-2222-2222-2222-222222222222"
+      }
+    ],
+    "active": { "kind": "detail", "index": 1 }
+  },
+  "valid": [
+    { "name": "as saved", "set": {} },
+    {
+      "name": "custom type with a group",
+      "set": { "custom": { "group": "monitoring.coreos.com", "plural": "servicemonitors" } }
+    },
+    {
+      "name": "focus on a tool that is open",
+      "set": { "active": { "kind": "tool", "name": "preferences" } }
+    },
+    { "name": "focus on the table", "set": { "active": { "kind": "list" } } },
+    {
+      "name": "no tabs, no selection",
+      "set": { "selected": [], "tabs": [], "tools": [], "active": { "kind": "list" } }
+    },
+    { "name": "both tools", "set": { "tools": ["port-forwards", "preferences"] } }
+  ],
+  "invalid": [
+    { "name": "selected is not a key", "set": { "selected": ["prod"] } },
+    { "name": "selected twice", "set": { "selected": ["[\"s\",\"a\"]", "[\"s\",\"a\"]"] } },
+    { "name": "namespace upper case", "set": { "namespace": "Shop" } },
+    { "name": "namespace with a slash", "set": { "namespace": "a/b" } },
+    { "name": "kind with a space", "set": { "kind": "pods x" } },
+    { "name": "kind upper case", "set": { "kind": "Pods" } },
+    { "name": "custom without a group", "set": { "custom": { "group": "", "plural": "widgets" } } },
+    {
+      "name": "custom plural upper case",
+      "set": { "custom": { "group": "a.io", "plural": "Widgets" } }
+    },
+    { "name": "unknown tool", "set": { "tools": ["terminal"] } },
+    { "name": "tool twice", "set": { "tools": ["preferences", "preferences"] } },
+    {
+      "name": "focus on a tool that is closed",
+      "set": { "active": { "kind": "tool", "name": "port-forwards" } }
+    },
+    { "name": "focus past the tabs", "set": { "active": { "kind": "detail", "index": 2 } } },
+    { "name": "group with a slash", "tab": { "group": "apps/v1" } },
+    { "name": "group upper case", "tab": { "group": "Apps" } },
+    { "name": "version upper case", "tab": { "version": "V1" } },
+    { "name": "resource with a slash", "tab": { "resource": "pods/log" } },
+    { "name": "tab namespace upper case", "tab": { "namespace": "Shop" } },
+    { "name": "name with a slash", "tab": { "name": "a/b" } },
+    { "name": "name with a backslash", "tab": { "name": "a\b" } },
+    { "name": "name is a dot", "tab": { "name": "." } },
+    { "name": "name is two dots", "tab": { "name": ".." } },
+    { "name": "name is empty", "tab": { "name": "" } },
+    { "name": "name has a newline", "tab": { "name": "a\nb" } },
+    { "name": "name has a bidi override", "tab": { "name": "a\u202eb" } },
+    {
+      "name": "name is too long",
+      "tab": {
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    { "name": "uid with a space", "tab": { "uid": "x y" } },
+    { "name": "uid is empty", "tab": { "uid": "" } },
+    { "name": "connection is not a key", "tab": { "connection": "prod" } }
+  ]
+}

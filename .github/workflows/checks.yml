@@ -1,0 +1,162 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  KUBECONFIG: ${{ github.workspace }}/tests/fixtures/no-cluster.kubeconfig
+
+jobs:
+  frontend:
+    name: frontend (${{ matrix.os }})
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [windows-2025, ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Types, Node regression tests and web build
+        run: npm run check
+      - name: Formatting
+        run: npm run format:check
+      # Two test files read the Cargo inventory in parallel: on a runner without the pinned
+      # toolchain, both would install it at the same time and one of them fails.
+      - name: Rust toolchain and crates for the inventory tests
+        run: cargo fetch --manifest-path src-tauri/Cargo.toml --locked
+      - name: CI policy regression tests
+        run: node --test tests/ci/*.test.mjs
+      - name: Frontend coverage and component integration tests
+        run: npm run test:coverage
+      - name: Coverage summary
+        run: node scripts/ci/policy.mjs frontend
+      - name: Cache E2E browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          # The folder differs by system; the ones that do not exist on this runner are ignored.
+          path: |
+            ~/.cache/ms-playwright
+            ~/Library/Caches/ms-playwright
+            ~/AppData/Local/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install E2E browser
+        run: npx --no-install playwright install --with-deps chromium
+      - name: UI journeys
+        run: npm run test:e2e
+      - name: Frontend evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-${{ matrix.os }}-${{ github.sha }}
+          path: |
+            coverage/frontend/
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: error
+
+  desktop:
+    name: desktop (${{ matrix.os }})
+    # A failure anywhere stops what is left: the other systems of a matrix are cancelled, and the
+    # desktop jobs only start after every frontend job passed.
+    needs: frontend
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [windows-2025, ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Linux desktop dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      - name: Pinned Rust toolchain
+        run: rustup show active-toolchain
+      - name: Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+          # PR jobs can read caches but only main can publish them.
+          save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      - name: Install frontend assets
+        run: npm ci
+      - name: Build frontend assets
+        run: npm run build
+      - name: Rust formatting and lint
+        run: |
+          npm run format:rust:check
+          rustfmt --edition 2024 --check tests/fixtures/auth-plugin.rs
+          npm run lint:rust
+      - name: Rust regression and loopback integration tests
+        run: npm run test:rust
+      - name: Install LLVM coverage tool
+        if: runner.os != 'macOS'
+        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-llvm-cov@0.9.1
+          checksum: true
+          fallback: none
+      - name: LLVM tools
+        if: runner.os != 'macOS'
+        run: rustup component add llvm-tools-preview
+      - name: Rust production coverage including platform authentication
+        if: runner.os != 'macOS'
+        run: node scripts/ci/rust-coverage.mjs
+      - name: Desktop executable
+        run: cargo build --manifest-path src-tauri/Cargo.toml --locked
+      - name: Rust coverage evidence
+        if: always() && runner.os != 'macOS'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rust-coverage-${{ matrix.os }}-${{ github.sha }}
+          path: coverage/rust/
+          retention-days: 14
+          if-no-files-found: error
+
+  quality-gate:
+    name: Quality gate
+    needs: [frontend, desktop]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      FRONTEND_RESULT: ${{ needs.frontend.result }}
+      DESKTOP_RESULT: ${{ needs.desktop.result }}
+    steps:
+      - name: Require every platform
+        run: |
+          test "$FRONTEND_RESULT" = success
+          test "$DESKTOP_RESULT" = success
+          echo "All frontend, E2E, desktop and coverage gates passed." >> "$GITHUB_STEP_SUMMARY"

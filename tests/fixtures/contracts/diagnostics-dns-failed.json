@@ -1,0 +1,63 @@
+{
+  "connectionId": "connection-1",
+  "via": "direct",
+  "verdict": "fail",
+  "steps": [
+    {
+      "id": "source",
+      "status": "ok",
+      "code": "source-ready",
+      "value": null,
+      "scope": null
+    },
+    {
+      "id": "authentication",
+      "status": "ok",
+      "code": "auth-direct",
+      "value": null,
+      "scope": null
+    },
+    {
+      "id": "plugin",
+      "status": "skipped",
+      "code": "not-applicable",
+      "value": null,
+      "scope": null
+    },
+    {
+      "id": "address",
+      "status": "ok",
+      "code": "server-ok",
+      "value": "cluster.example:6443",
+      "scope": null
+    },
+    {
+      "id": "proxy",
+      "status": "ok",
+      "code": "proxy-none",
+      "value": null,
+      "scope": null
+    },
+    {
+      "id": "dns",
+      "status": "fail",
+      "code": "dns-failed",
+      "value": "cluster.example:6443",
+      "scope": null
+    },
+    {
+      "id": "tcp",
+      "status": "skipped",
+      "code": "skipped-previous",
+      "value": null,
+      "scope": null
+    },
+    {
+      "id": "api",
+      "status": "skipped",
+      "code": "skipped-previous",
+      "value": null,
+      "scope": null
+    }
+  ]
+}

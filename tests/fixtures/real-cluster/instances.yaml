@@ -1,0 +1,15 @@
+# Applied after the CRDs of workload.yaml are Established.
+apiVersion: dimkube.test/v1
+kind: Widget
+metadata: { name: gear, namespace: team-a }
+spec: { size: 3 }
+---
+apiVersion: dimkube.test/v1
+kind: Widget
+metadata: { name: cog, namespace: team-b }
+spec: { size: 7 }
+---
+apiVersion: dimkube.test/v1
+kind: Zone
+metadata: { name: south }
+spec: { region: sa-east }

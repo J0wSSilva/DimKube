@@ -1,0 +1,54 @@
+[package]
+name = "dimkube"
+version = "0.1.1"
+description = "Kubernetes desktop client"
+license = "Apache-2.0"
+authors = ["DimKube contributors"]
+edition = "2024"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "dimkube_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde-saphyr = "=2.2.0"
+kube = { version = "5.2.0", default-features = false, features = ["client", "config", "ring", "rustls-tls", "http-proxy", "ws"] }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+k8s-openapi = { version = "0.29.0", features = ["v1_34"] }
+futures-util = { version = "0.3", default-features = false, features = ["std", "io"] }
+tokio = { version = "1.54.1", default-features = false, features = ["time", "sync", "process", "io-util", "macros", "net", "rt"] }
+tauri-plugin-dialog = "2"
+portable-pty = "=0.9.0"
+
+# Only the synthetic API server of the port-forward tests speaks WebSocket itself; the version is the
+# one `kube` already uses.
+[dev-dependencies]
+futures-util = { version = "0.3", default-features = false, features = ["sink"] }
+tokio-tungstenite = "0.30.0"
+
+# Ending a process together with everything it started (kubectl credential plugins, shells).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_System_IO", "Win32_System_LibraryLoader", "Win32_System_Console", "Win32_Networking_WinSock"] }
+
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

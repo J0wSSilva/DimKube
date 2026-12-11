@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "persistentvolumeclaims",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "",
+            "version": "v1",
+            "resource": "persistentvolumeclaims",
+            "namespace": "team-a",
+            "name": "data",
+            "uid": "pvc-uid"
+          },
+          "uid": "pvc-uid",
+          "name": "data",
+          "namespace": "team-a",
+          "status": "Bound",
+          "detail": "Solicitado: 5Gi; capacidade: 5Gi; classe: fast; acesso: RWO; volume: pv-1",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar persistentvolumeclaims.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}

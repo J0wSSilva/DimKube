@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "rolebindings",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "rbac.authorization.k8s.io",
+            "version": "v1",
+            "resource": "rolebindings",
+            "namespace": "team-a",
+            "name": "read-pods",
+            "uid": "rb-uid"
+          },
+          "uid": "rb-uid",
+          "name": "read-pods",
+          "namespace": "team-a",
+          "status": "3",
+          "detail": "Referência: Role/pod-reader; subjects: 3; usuários: 1; grupos: 1; ServiceAccounts: 1; outros: 0",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar rolebindings.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}

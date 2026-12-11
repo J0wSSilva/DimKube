@@ -1,0 +1,23 @@
+/* The icons of the set. They are drawn with currentColor, so no colour lives here. */
+.icon {
+  flex: none;
+  vertical-align: -0.15em;
+}
+
+/* Beside a label the icon never takes the click and never shrinks. */
+.icon {
+  pointer-events: none;
+}
+
+/* Alto contraste: a heavier stroke, a shape that reads better than a thin line. */
+:root[data-theme="contrast"] .icon {
+  stroke-width: 2.5;
+}
+
+/* An icon that starts a line of text (a notice, a summary) is set off by a margin, not by a space,
+   so the text of the line stays exactly what the catalog says. */
+.write-block > .icon,
+.context-error > .icon,
+.column-menu > summary > .icon {
+  margin-right: 6px;
+}

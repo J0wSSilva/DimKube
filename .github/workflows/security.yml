@@ -1,0 +1,86 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    name: Security gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SEMGREP_SEND_METRICS: "off"
+      SEMGREP_ENABLE_VERSION_CHECK: "0"
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Prepare reports and install dependencies without lifecycle scripts
+        run: |
+          mkdir -p coverage/security
+          npm ci --ignore-scripts
+      - name: Install scanners with pinned versions and archive checksums
+        run: bash scripts/ci/install-security-tools.sh
+      - name: Workflow syntax, shell and security analysis
+        run: |
+          actionlint
+          zizmor --offline --no-progress --format json .github/workflows > coverage/security/zizmor.json
+      - name: Secret scanner regression tests
+        run: node scripts/ci/test-secrets.mjs
+      - name: Scan all Git history for secrets
+        run: gitleaks git --redact --ignore-gitleaks-allow --log-opts=--all --report-format json --report-path coverage/security/gitleaks.json --no-banner .
+      - name: Local SAST rules and regression fixtures
+        run: |
+          semgrep --metrics=off --disable-version-check --test .github/security/semgrep
+          semgrep --metrics=off --disable-version-check --disable-nosem --strict --error --config .github/security/semgrep/rules.yml --exclude src-tauri/src/tests --exclude transport_tests.rs --json --output coverage/security/semgrep.json src src-tauri/src
+      - name: npm CVEs, production tree (no exceptions)
+        run: npm audit --omit=dev --audit-level=low --json > coverage/security/npm-audit-production.json
+      - name: npm CVEs, all severities, development tree (reviewed exceptions)
+        run: |
+          npm audit --audit-level=low --json > coverage/security/npm-audit.json || true
+          node scripts/ci/policy.mjs npm-audit
+      - name: Install RustSec
+        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-audit@0.22.2
+          checksum: true
+          fallback: none
+      - name: Rust CVEs and scoped warning policy
+        run: |
+          cargo audit --file src-tauri/Cargo.lock --json > coverage/security/cargo-audit.json
+          cargo tree --manifest-path src-tauri/Cargo.toml --locked --target all -e normal,build,dev --prefix none --format "{p}" > coverage/security/cargo-tree.txt
+          node scripts/ci/policy.mjs audit
+      - name: Licence policy (npm and cargo, allowed or reviewed per package)
+        run: node scripts/ci/licenses.mjs
+      - name: Dependency inventories
+        run: |
+          npm sbom --sbom-format cyclonedx > coverage/security/npm.cdx.json
+          cargo metadata --manifest-path src-tauri/Cargo.toml --locked --format-version 1 > coverage/security/cargo-metadata.json
+      - name: Security summary
+        run: |
+          echo "### Security gates passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "npm production tree and RustSec: no vulnerabilities. Reviewed npm development advisories and warnings are listed above with expiry. Full-history Gitleaks, local Semgrep rules, actionlint and zizmor passed. No source upload or paid service." >> "$GITHUB_STEP_SUMMARY"
+      - name: Private security evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-${{ github.sha }}-${{ github.run_attempt }}
+          path: coverage/security/
+          retention-days: 14
+          if-no-files-found: error

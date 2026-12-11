@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "storageclasses",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "storage.k8s.io",
+            "version": "v1",
+            "resource": "storageclasses",
+            "namespace": null,
+            "name": "fast",
+            "uid": "sc-uid"
+          },
+          "uid": "sc-uid",
+          "name": "fast",
+          "namespace": null,
+          "status": "Sim",
+          "detail": "Provisionador: ebs.csi.aws.com; recuperação: Delete; vínculo: WaitForFirstConsumer; expansão: Sim",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar storageclasses.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}

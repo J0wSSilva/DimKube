@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "horizontalpodautoscalers",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "autoscaling",
+            "version": "v2",
+            "resource": "horizontalpodautoscalers",
+            "namespace": "team-a",
+            "name": "web",
+            "uid": "hpa-uid"
+          },
+          "uid": "hpa-uid",
+          "name": "web",
+          "namespace": "team-a",
+          "status": "Ativa",
+          "detail": "Alvo: Deployment/web; réplicas: 2 atual, 3 desejado; limites: 2–5; métricas declaradas: 1",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar horizontalpodautoscalers.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}

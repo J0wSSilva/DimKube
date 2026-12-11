@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "poddisruptionbudgets",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "policy",
+            "version": "v1",
+            "resource": "poddisruptionbudgets",
+            "namespace": "team-a",
+            "name": "web",
+            "uid": "pdb-uid"
+          },
+          "uid": "pdb-uid",
+          "name": "web",
+          "namespace": "team-a",
+          "status": "1",
+          "detail": "Mínimo disponível: 50%; máximo indisponível: —; saudáveis: 3 atual, 2 desejado; pods esperados: 4",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar poddisruptionbudgets.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "request": {
+    "kind": "jobs",
+
+    "contexts": ["connection-a", "connection-b"],
+
+    "namespace": "team-a"
+  },
+
+  "response": [
+    {
+      "context": "connection-a",
+
+      "ok": true,
+
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+
+            "group": "batch",
+
+            "version": "v1",
+
+            "resource": "jobs",
+
+            "namespace": "team-a",
+
+            "name": "db",
+
+            "uid": "ds-uid"
+          },
+
+          "uid": "ds-uid",
+
+          "name": "db",
+
+          "namespace": "team-a",
+
+          "status": "Complete",
+
+          "detail": "2/3 conclusões",
+
+          "ready": null,
+
+          "restarts": null,
+
+          "ageSeconds": null
+        }
+      ],
+
+      "error": null,
+
+      "partial": true,
+
+      "denied": false,
+
+      "continuation": null
+    },
+
+    {
+      "context": "connection-b",
+
+      "ok": false,
+
+      "rows": [],
+
+      "error": "Sem permissão para listar jobs.",
+
+      "partial": false,
+
+      "denied": true,
+
+      "continuation": null
+    }
+  ]
+}

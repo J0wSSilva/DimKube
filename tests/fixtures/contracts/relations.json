@@ -1,0 +1,107 @@
+{
+  "reference": {
+    "connectionId": "connection-a",
+    "group": "apps",
+    "version": "v1",
+    "resource": "deployments",
+    "namespace": "team-a",
+    "name": "web",
+    "uid": "dep-uid"
+  },
+  "response": {
+    "reference": {
+      "connectionId": "connection-a",
+      "group": "apps",
+      "version": "v1",
+      "resource": "deployments",
+      "namespace": "team-a",
+      "name": "web",
+      "uid": "dep-uid"
+    },
+    "sections": [
+      {
+        "id": "owners",
+        "items": [
+          {
+            "kind": "Namespace",
+            "name": "gone",
+            "namespace": null,
+            "uid": "old-uid",
+            "state": "uid-mismatch",
+            "via": "ownerReferences",
+            "controller": false,
+            "reference": null
+          }
+        ],
+        "truncated": false,
+        "note": null,
+        "error": null,
+        "denied": false
+      },
+      {
+        "id": "owned",
+        "items": [
+          {
+            "kind": "ReplicaSet",
+            "name": "web-abc",
+            "namespace": "team-a",
+            "uid": "rs-uid",
+            "state": "found",
+            "via": "ownerReferences",
+            "controller": true,
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "apps",
+              "version": "v1",
+              "resource": "replicasets",
+              "namespace": "team-a",
+              "name": "web-abc",
+              "uid": "rs-uid"
+            }
+          }
+        ],
+        "truncated": true,
+        "note": null,
+        "error": null,
+        "denied": false
+      },
+      {
+        "id": "references",
+        "items": [
+          {
+            "kind": "ConfigMap",
+            "name": "web-config",
+            "namespace": "team-a",
+            "uid": "cm-uid",
+            "state": "found",
+            "via": "spec.volumes",
+            "controller": false,
+            "reference": {
+              "connectionId": "connection-a",
+              "group": "",
+              "version": "v1",
+              "resource": "configmaps",
+              "namespace": "team-a",
+              "name": "web-config",
+              "uid": "cm-uid"
+            }
+          },
+          {
+            "kind": "Secret",
+            "name": "web-tls",
+            "namespace": "team-a",
+            "uid": null,
+            "state": "skipped",
+            "via": "spec.volumes",
+            "controller": false,
+            "reference": null
+          }
+        ],
+        "truncated": false,
+        "note": null,
+        "error": null,
+        "denied": false
+      }
+    ]
+  }
+}

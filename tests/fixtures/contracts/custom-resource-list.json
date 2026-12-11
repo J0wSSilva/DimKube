@@ -1,0 +1,57 @@
+{
+  "request": {
+    "target": { "group": "example.com", "plural": "widgets" },
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "example.com",
+            "version": "v1",
+            "resource": "widgets",
+            "namespace": "team-a",
+            "name": "w1",
+            "uid": "w1-uid"
+          },
+          "uid": "w1-uid",
+          "name": "w1",
+          "namespace": "team-a",
+          "status": "Pronto",
+          "detail": "Kind: Widget; versão: v1; geração: 2; labels: 1; proprietários: 0; finalizers: 0",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": 3600,
+          "labels": { "app": "web" }
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": "page-1",
+      "api": {
+        "group": "example.com",
+        "version": "v1",
+        "plural": "widgets",
+        "kind": "Widget",
+        "scope": "Namespaced",
+        "servedVersions": ["v1", "v1beta1"]
+      }
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para ler o CRD widgets.example.com em connection-b",
+      "partial": false,
+      "denied": true,
+      "continuation": null,
+      "api": null
+    }
+  ]
+}

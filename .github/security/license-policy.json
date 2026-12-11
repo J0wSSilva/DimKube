@@ -1,0 +1,51 @@
+{
+  "allowed": [
+    "0BSD",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BlueOak-1.0.0",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib"
+  ],
+  "reviewed": [
+    {
+      "license": "MPL-2.0",
+      "ecosystem": "cargo",
+      "packages": ["cssparser", "cssparser-macros", "dtoa-short", "option-ext", "selectors"],
+      "reason": "Weak file-level copyleft in unmodified third-party crates linked by Tauri (HTML/CSS parsing, directories). Compatible with Apache-2.0 distribution; keep the licence text and source pointers in the M13 attribution inventory."
+    },
+    {
+      "license": "MPL-2.0",
+      "ecosystem": "npm",
+      "packages": [
+        "lightningcss",
+        "lightningcss-android-arm64",
+        "lightningcss-darwin-arm64",
+        "lightningcss-darwin-x64",
+        "lightningcss-freebsd-x64",
+        "lightningcss-linux-arm-gnueabihf",
+        "lightningcss-linux-arm64-gnu",
+        "lightningcss-linux-arm64-musl",
+        "lightningcss-linux-x64-gnu",
+        "lightningcss-linux-x64-musl",
+        "lightningcss-win32-arm64-msvc",
+        "lightningcss-win32-x64-msvc"
+      ],
+      "reason": "Build-time CSS transformer pulled by Vite; development dependency, not shipped in the application."
+    },
+    {
+      "license": "OFL-1.1",
+      "ecosystem": "npm",
+      "packages": ["@fontsource/open-sans"],
+      "reason": "Font files bundled into the frontend. OFL-1.1 permits bundling with software; the licence text must ship with the font (M13 attribution inventory)."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability (private)
+    url: https://github.com/J0wSSilva/DimKube/security/advisories/new
+    about: Never open a public issue for a vulnerability. See SECURITY.md for how the private channel works and what to do while it is not open.
+  - name: Report a code of conduct problem (private)
+    url: https://github.com/J0wSSilva/DimKube/security/advisories/new
+    about: Start the title with "Conduct:". See CODE_OF_CONDUCT.md.

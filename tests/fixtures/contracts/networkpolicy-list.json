@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "networkpolicies",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "networking.k8s.io",
+            "version": "v1",
+            "resource": "networkpolicies",
+            "namespace": "team-a",
+            "name": "db",
+            "uid": "ds-uid"
+          },
+          "uid": "ds-uid",
+          "name": "db",
+          "namespace": "team-a",
+          "status": "Ingress, Egress",
+          "detail": "Pods: todos no namespace; Regras Ingress: 0; Regras Egress: 1",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar networkpolicies.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}

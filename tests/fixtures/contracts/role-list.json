@@ -1,0 +1,47 @@
+{
+  "request": {
+    "kind": "roles",
+    "contexts": ["connection-a", "connection-b"],
+    "namespace": "team-a"
+  },
+  "response": [
+    {
+      "context": "connection-a",
+      "ok": true,
+      "rows": [
+        {
+          "reference": {
+            "connectionId": "connection-a",
+            "group": "rbac.authorization.k8s.io",
+            "version": "v1",
+            "resource": "roles",
+            "namespace": "team-a",
+            "name": "pod-reader",
+            "uid": "role-uid"
+          },
+          "uid": "role-uid",
+          "name": "pod-reader",
+          "namespace": "team-a",
+          "status": "2",
+          "detail": "Regras: 2; verbos distintos: 3; recursos distintos: 2",
+          "ready": null,
+          "restarts": null,
+          "ageSeconds": null
+        }
+      ],
+      "error": null,
+      "partial": true,
+      "denied": false,
+      "continuation": null
+    },
+    {
+      "context": "connection-b",
+      "ok": false,
+      "rows": [],
+      "error": "Sem permissão para listar roles.",
+      "partial": false,
+      "denied": true,
+      "continuation": null
+    }
+  ]
+}
