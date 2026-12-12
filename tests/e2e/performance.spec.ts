@@ -130,7 +130,7 @@ test("the interface is ready for use in under five seconds while no cluster ever
   expect(reaction).toBeLessThan(SEARCH_BUDGET_MS);
 });
 
-test("a local search over 10,000 rows answers in under 200 ms and the table stays windowed", async ({
+test("a local search over 10,000 rows answers in under 200 ms and the table stays windowed @budget", async ({
   page,
 }) => {
   await installFixture(page);
