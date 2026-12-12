@@ -223,7 +223,7 @@ test("the contexts that answered are on screen at once and the keyboard is never
   await expect(page.getByRole("cell", { name: "pod-from-a", exact: true })).toBeVisible();
 });
 
-test("a namespace menu over thousands of names stays a window and keeps the keyboard", async ({
+test("a namespace menu over thousands of names stays a window and keeps the keyboard @budget", async ({
   page,
 }) => {
   await installFixture(page);
