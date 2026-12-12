@@ -25,7 +25,7 @@ Everything below is in the code and covered by automated tests. [Compatibility](
 
 New here? Go to [Tutorials](#tutorials).
 
-Both screenshots come from the automated tests and use made-up data (one Pod in a context called `prod`), not a real cluster.
+Both screenshots are the ones used in the tutorials. They show the app connected to two disposable clusters on one computer, with made-up workloads.
 
 ## Tutorials
 
@@ -156,7 +156,7 @@ The DimKube mascot (a shih tzu with a headset and a bandana) is the application 
 
 ## Resumo em português
 
-DimKube é um aplicativo desktop de código aberto para trabalhar com Kubernetes. Ele roda no seu computador, usa o seu kubeconfig e as suas permissões, sem servidor, conta ou telemetria automática. A versão 0.1.0 tem instaladores **sem assinatura** na [página de Releases](https://github.com/J0wSSilva/DimKube/releases); ainda **não há canal de atualização**.
+DimKube é um aplicativo desktop de código aberto para trabalhar com Kubernetes. Ele roda no seu computador, usa o seu kubeconfig e as suas permissões, sem servidor, conta ou telemetria automática. A versão 0.1.1 tem instaladores **sem assinatura** na [página de Releases](https://github.com/J0wSSilva/DimKube/releases); ainda **não há canal de atualização**.
 
 A interface inteira, inclusive as mensagens de erro, existe em português do Brasil (padrão) e em inglês; a escolha fica nas Preferências.
 
