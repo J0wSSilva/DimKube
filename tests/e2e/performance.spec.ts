@@ -95,7 +95,7 @@ async function search(page: Page, text: string): Promise<number> {
 const median = (values: number[]) =>
   [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
-test("the interface is ready for use in under five seconds while no cluster ever answers", async ({
+test("the interface is ready for use in under five seconds while no cluster ever answers @budget", async ({
   page,
 }) => {
   await installFixture(page);
@@ -108,7 +108,7 @@ test("the interface is ready for use in under five seconds while no cluster ever
   const paint = await page.evaluate(() =>
     Object.fromEntries(performance.getEntriesByType("paint").map((e) => [e.name, e.startTime])),
   );
-  record("ready", { ms: ready, paint, server: "vite", pendingClusters: 0 });
+  record("ready", { ms: ready, paint, server: "vite-preview", pendingClusters: 0 });
   expect(ready).toBeLessThan(READY_BUDGET_MS);
 
   // Connected, the cluster never answers: the table waits, the rest of the app does not.
